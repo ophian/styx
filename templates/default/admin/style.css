@@ -2832,7 +2832,16 @@ dialog.styx-modal.styx-modal-child .smp-content {
     max-width: 5dvw;
     max-height: 5dvh;
 }
-
+/* Modal category Smartphone button alignment */
+.smp-close.button_link {
+    margin-top: -.75em;
+    margin-right: -1.75em;
+}
+/* Modal category Expand the box to available width size */
+.styx-modal-container.smp-container #edit_entry_category {
+    width: -webkit-fill-available;
+    width: -moz-available;
+}
 .styx-modal-close:hover {
     background: #d32f2f;
 }
@@ -4824,6 +4833,11 @@ img.smp-img {
         position: absolute;
         top: -1px;
         right: 0;
+    }
+    /* Reset the smartphone squeeze */
+    .smp-close.button_link {
+        margin-top: auto;
+        margin-right: auto;
     }
 }
 
