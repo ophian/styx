@@ -1,6 +1,12 @@
 Version 5.2.x
  ------------------------------------------------------------------------
 
+ * Merge alphp/strftime released v0.7.9
+     - Calculate %U and %W without parsing a date string
+     - Use the stand-alone month name for %h
+     - Pad the century in %C to two digits
+     - Handle an escaped percent sign followed by a format specifier
+
  * Fix serendipity_styx.js Modal categories behavior für submission to entry
    form for livefilters and ESC / Cancel events.
    Make sure to syncronize DOM and HTML source states on change!
