@@ -558,28 +558,30 @@ function serendipity_toDateTimeMapper(string $format, ?int $timestamp = null, ?s
 
     // %% is matched as its own token, so that "%%%Y" becomes "%" followed by the year
     $out = preg_replace_callback('/%%|%([_#-]?)([a-zA-Z])/', function ($match) use ($translation_table, $timestamp) {
-        if ($match[0] == '%%') {
+        if ($match[0] === '%%') {
             return '%';
         }
-        if ($match[1] == '%n') {
+
+        $formatCode = '%' . $match[2];
+
+        if ($formatCode === '%n') {
             return "\n";
         }
-        elseif ($match[1] == '%t') {
+        if ($formatCode === '%t') {
             return "\t";
         }
 
-        if (!isset($translation_table[$match[1]])) {
-            throw new \InvalidArgumentException(sprintf('Format "%s" is unknown in time format', $match[1]));
+        if (!isset($translation_table[$formatCode])) {
+            throw new \InvalidArgumentException(sprintf('Format "%s" is unknown in time format', $match[0]));
         }
 
-        $replace = $translation_table[$match[1]];
+        $replace = $translation_table[$formatCode];
 
         if (is_string($replace)) {
             return $timestamp->format($replace);
         }
-        else {
-            return $replace($timestamp, $match[1]);
-        }
+
+        return $replace($timestamp, $formatCode);
     }, $format);
 
     return $out;
