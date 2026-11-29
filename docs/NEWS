@@ -1,6 +1,9 @@
 Version 5.2.x
  ------------------------------------------------------------------------
 
+ * Fix serendipity_styx.js handleTaxonomyJump () placement and fix/improve for
+   freetags isCancellingTagsModal via close(x) button.
+
  * Merge alphp/strftime released v0.7.9
      - Calculate %U and %W without parsing a date string
      - Use the stand-alone month name for %h
