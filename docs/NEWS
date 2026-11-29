@@ -1,6 +1,10 @@
 Version 5.2.x
  ------------------------------------------------------------------------
 
+ * Fix serendipity_styx.js Modal categories behavior für submission to entry
+   form for livefilters and ESC / Cancel events.
+   Make sure to syncronize DOM and HTML source states on change!
+
  * Fix refactored styx/default CSS for tabs panel install plugins button float
 
  * Improve serendipity_styx.js LiveFilters for plugin searches, to be able to
