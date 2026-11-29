@@ -12,6 +12,7 @@ Version 5.2.x
      - Use the stand-alone month name for %h
      - Pad the century in %C to two digits
      - Handle an escaped percent sign followed by a format specifier
+   Simplified, giving up unsupported (_|-|#) Modfier checks in Styx.
 
  * Fix serendipity_styx.js Modal categories behavior für submission to entry
    form for livefilters and ESC / Cancel events.
