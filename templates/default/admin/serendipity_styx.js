@@ -4097,6 +4097,37 @@ window.StyxProgress = new StyxProgressWidget();
 
     // G2 SUB - ENTRIES :: CATEGORIES start
 
+        // =========================================================================
+        // 1. Unified Taxonomy Navigation Helper (Jumps to Categories & Freetags)
+        // =========================================================================
+        /**
+         * Handles smooth scroll/jump to a taxonomy section (categories or freetags).
+         * Expands metadata section if collapsed.
+         */
+        const handleTaxonomyJump = (triggerSelector, targetSelector) => {
+            const $target = $(targetSelector);
+            if (!$target.length) return;
+
+            // 1. Ensure metadata collapsible section is expanded
+            if ($('#meta_data').hasClass('additional_info')) {
+                $('#toggle_metadata').trigger('click');
+            }
+
+            // 2. Perform scroll / focus
+            $target[0].scrollIntoView({ behavior: 'smooth', block: 'start' });
+            if ($target.is('input, select, textarea')) {
+                $target.focus();
+            }
+
+            // 3. Optional Auto-Tags Floating Sidebar Trigger
+            if (triggerSelector === '#select_tags' || targetSelector.includes('freetag')) {
+                const $freeToc = $('#freetoc');
+                if ($freeToc.length && !$freeToc.hasClass('can-float')) {
+                    $freeToc.addClass('can-float');
+                }
+            }
+        };
+
         // Category View Switcher (Hierarchical / Compact)
         if ($('#serendipityEntry').length) {
             $('#toggle_cat_view').on('click', function () {
@@ -4478,6 +4509,7 @@ window.StyxProgress = new StyxProgressWidget();
 
                 // Track initial tags state on open to support rollback on cancel
                 let initialTagState = '';
+                let isCancellingTagsModal = false;
 
                 const getMainInput = () => $('#adv_opts #properties_freetag_tagList, #adv_opts #properties_Tags').first();
 
@@ -4490,6 +4522,7 @@ window.StyxProgress = new StyxProgressWidget();
                     // 1. Snapshot input value from primary form before opening
                     const $mainInput = getMainInput();
                     initialTagState = $mainInput.length ? $mainInput.val() : '';
+                    isCancellingTagsModal = false;
 
                     const modalEngine = window.StyxModalInstance || (window.top && window.top.StyxModalInstance);
                     if (modalEngine && typeof modalEngine.open === 'function') {
@@ -4517,12 +4550,29 @@ window.StyxProgress = new StyxProgressWidget();
                             $modalInput.val(initialTagState);
                         }
 
+                        const markTagsModalCancelling = function () {
+                            isCancellingTagsModal = true;
+                        };
+
+                        // Listen on User Cancellation
+                        $modalDialog.off('click.tags_modal_dialog_cancel', '.styx-modal-close, .modal-close, [data-close]')
+                                    .on('click.tags_modal_dialog_cancel', '.styx-modal-close, .modal-close, [data-close]', markTagsModalCancelling);
+
+                        $(document).off('click.tags_modal_doc_cancel', '.styx-modal-close, .modal-close, [data-close]')
+                                   .on('click.tags_modal_doc_cancel', '.styx-modal-close, .modal-close, [data-close]', function (e) {
+                            const activeDialog = $modalDialog[0] || document.querySelector('dialog[open]');
+                            if ($(e.target).closest('dialog').length || activeDialog) {
+                                markTagsModalCancelling();
+                            }
+                        });
+
                         // -----------------------------------------------------------------
                         // Dynamically Injected Submit Button Handler (.smp-close / Done!)
                         // -----------------------------------------------------------------
                         $modalDialog.off('click.tag_submit', '.smp-close')
                                     .on('click.tag_submit', '.smp-close', function (e) {
                             e.preventDefault();
+                            isCancellingTagsModal = false;
 
                             const dialogEl = $modalDialog[0];
                             if (dialogEl) {
@@ -4543,6 +4593,7 @@ window.StyxProgress = new StyxProgressWidget();
                         $modalDialog.off('click.freetag_select', '#backend_freetag_list a, #properties_freetag_suggested a')
                                     .on('click.freetag_select', '#backend_freetag_list a, #properties_freetag_suggested a', function (e) {
                             e.preventDefault();
+                            if (isCancellingTagsModal) return;
 
                             const clickedTag = $(this).text().trim();
                             const $currentModalInput = $modalDialog.find('#properties_freetag_tagList, #properties_Tags').first();
@@ -4564,6 +4615,9 @@ window.StyxProgress = new StyxProgressWidget();
                                     .on('click.modal_add_tag', 'input[name*="addTag"]', function (e) {
                             // Allows native routine to update input inside modal context
                             setTimeout(() => {
+                                if (isCancellingTagsModal || !$modalDialog.is('[open]')) {
+                                    return;
+                                }
                                 const $currentModalInput = $modalDialog.find('#properties_freetag_tagList, #properties_Tags').first();
                                 if ($currentModalInput.length && $mainInput.length) {
                                     $mainInput.val($currentModalInput.val());
@@ -4576,7 +4630,7 @@ window.StyxProgress = new StyxProgressWidget();
                         // -----------------------------------------------------------------
                         $modalDialog.off('close.dialog_tags').on('close.dialog_tags', function () {
                             const dialogEl = this;
-                            const wasCancelled = dialogEl.returnValue !== 'submit';
+                            const wasCancelled = isCancellingTagsModal || dialogEl.returnValue !== 'submit';
 
                             if (wasCancelled) {
                                 // Rollback main input to snapshot state
@@ -4598,6 +4652,8 @@ window.StyxProgress = new StyxProgressWidget();
 
                             // Force cleanup: release page scroll lock regardless of how modal was closed
                             $('html, body').removeClass('noscroll dialog-open smp-is-open').css('overflow', '');
+
+                            isCancellingTagsModal = false;
                         });
                     }
                 });
@@ -5210,37 +5266,6 @@ window.StyxProgress = new StyxProgressWidget();
                 $toggled.prev().toggleClass('additional_info');
             }
         });
-
-        // =========================================================================
-        // 1. Unified Taxonomy Navigation Helper (Jumps to Categories & Freetags)
-        // =========================================================================
-        /**
-         * Handles smooth scroll/jump to a taxonomy section (categories or freetags).
-         * Expands metadata section if collapsed.
-         */
-        const handleTaxonomyJump = (triggerSelector, targetSelector) => {
-            const $target = $(targetSelector);
-            if (!$target.length) return;
-
-            // 1. Ensure metadata collapsible section is expanded
-            if ($('#meta_data').hasClass('additional_info')) {
-                $('#toggle_metadata').trigger('click');
-            }
-
-            // 2. Perform scroll / focus
-            $target[0].scrollIntoView({ behavior: 'smooth', block: 'start' });
-            if ($target.is('input, select, textarea')) {
-                $target.focus();
-            }
-
-            // 3. Optional Auto-Tags Floating Sidebar Trigger
-            if (triggerSelector === '#select_tags' || targetSelector.includes('freetag')) {
-                const $freeToc = $('#freetoc');
-                if ($freeToc.length && !$freeToc.hasClass('can-float')) {
-                    $freeToc.addClass('can-float');
-                }
-            }
-        };
 
         // --- Collapsible Sections & Options ---
 
