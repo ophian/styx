@@ -1600,7 +1600,6 @@ window.StyxProgress = new StyxProgressWidget();
             if (!$target.length) return;
 
             $target.empty();
-
             // Scope selection strictly to primary hidden form to avoid counting modal clones
             const $selected = $('#meta_data #edit_entry_category input[type="checkbox"]:checked');
 
@@ -3974,6 +3973,11 @@ window.StyxProgress = new StyxProgressWidget();
         // ENTRIES SUBSYSTEM (Live Filtering, Cookie Resets, Selection States)
 
         // =========================================================================
+        // Entry Editor: Cancelling a Modal via Close / ESC
+        // =========================================================================
+        let isCancellingModal = false;
+
+        // =========================================================================
         // Entry Editor: Autosave / Draft Caching (Fires on Page Load)
         // =========================================================================
         const use_autosave = StyxConfig.get('autosave', false);
@@ -4177,20 +4181,32 @@ window.StyxProgress = new StyxProgressWidget();
             // ---------------------------------------------------------------------
             $(document).off('change.cat_select', '#edit_entry_category input[type="checkbox"], dialog input[type="checkbox"]')
                        .on('change.cat_select', '#edit_entry_category input[type="checkbox"], dialog input[type="checkbox"]', function () {
+                if (typeof isCancellingModal !== 'undefined' && isCancellingModal) {
+                    return;
+                }
                 const $input = $(this);
                 const isChecked = $input.is(':checked');
                 const catValue = $input.val();
-
                 // 1. Highlight sibling label in the active element's container
                 $input.siblings('label').toggleClass('selected', isChecked);
 
                 // 2. If event originated inside modal dialog, sync state ONLY to the primary hidden form
                 if ($input.closest('dialog[open]').length > 0) {
-                    const $origInput = $('#meta_data #edit_entry_category input[value="' + catValue + '"]');
-                    if ($origInput.length && $origInput.prop('checked') !== isChecked) {
-                        $origInput.prop('checked', isChecked);
-                        $origInput.siblings('label').toggleClass('selected', isChecked);
-                    }
+                    // Explicitely check the checkbox and idealy the nameset to NOT catch any hidden "had_categories" fields
+                    const $origInput = $('#meta_data #edit_entry_category input[type="checkbox"][name="serendipity[categories][]"][value="' + catValue + '"]');
+
+                    $origInput.each(function () {
+                        const $targetChk = $(this);
+                        if ($targetChk.prop('checked') !== isChecked) {
+                            $targetChk.prop('checked', isChecked);
+                            // Sync DOM and HTML (readout) state to ensure consistent behavior for re-edits w/o savings
+                            if (!isChecked) {
+                                $targetChk.removeAttr('checked');
+                            }
+                            $targetChk.attr('aria-checked', isChecked ? 'true' : 'false');
+                            $targetChk.siblings('label').toggleClass('selected', isChecked);
+                        }
+                    });
                 }
 
                 // 3. Update summary list (#cats_list) live
@@ -4275,6 +4291,12 @@ window.StyxProgress = new StyxProgressWidget();
                         const $modalDialog = $('dialog[open]');
                         if (!$modalDialog.length) return;
 
+                        // on Modal Category Click Header-[X] / Close-Button in the Dialog
+                        $modalDialog.off('click.cat_modal_cancel', '.styx-modal-close')
+                                    .on('click.cat_modal_cancel', '.styx-modal-close', function () {
+                            isCancellingModal = true;
+                        })
+
                         $modalDialog.find('.form_check input[type="checkbox"]').attr('aria-hidden', 'true');
 
                         // 2. Explicitly sync checked property and .selected label class from primary form to modal
@@ -4284,6 +4306,11 @@ window.StyxProgress = new StyxProgressWidget();
                             const isCheckedInForm = initialCategoryState.includes(val);
 
                             $modalChk.prop('checked', isCheckedInForm);
+                            // Sync DOM and HTML (readout) state to ensure consistent behavior for re-edits w/o savings
+                            if (!isCheckedInForm) {
+                                $modalChk.removeAttr('checked');
+                            }
+                            $modalChk.attr('aria-checked', isCheckedInForm ? 'true' : 'false');
                             $modalChk.siblings('label').toggleClass('selected', isCheckedInForm);
                         });
 
@@ -4304,11 +4331,12 @@ window.StyxProgress = new StyxProgressWidget();
                             e.preventDefault();
 
                             const dialogEl = $modalDialog[0];
-                            if (dialogEl && typeof dialogEl.close === 'function') {
-                                dialogEl.close('submit');
-                            } else if (modalEngine && typeof modalEngine.close === 'function') {
+                            // Call modal handler first, else typeof dialogEl.close check will always become true !
+                            if (modalEngine && typeof modalEngine.close === 'function') {
                                 dialogEl.returnValue = 'submit';
                                 modalEngine.close();
+                            } else if (dialogEl && typeof dialogEl.close === 'function') {
+                                dialogEl.close('submit');
                             }
                         });
 
@@ -4319,16 +4347,21 @@ window.StyxProgress = new StyxProgressWidget();
                             const dialogEl = this;
 
                             // Check if dialog was closed/cancelled via Header [X] button, Click Outside, or ESC key
-                            const wasCancelled = dialogEl.returnValue !== 'submit' && dialogEl.returnValue !== 'confirm';
+                            const wasCancelled = isCancellingModal || dialogEl.returnValue !== 'submit';
 
                             // ONLY rollback if cancelled. On submit ('Done!'), keep live state changes as they are!
                             if (wasCancelled && Array.isArray(initialCategoryState)) {
+                                isCancellingModal = true;
                                 $('#meta_data #edit_entry_category input[type="checkbox"]').each(function () {
                                     const $chk = $(this);
                                     const val = $chk.val();
                                     const shouldBeChecked = initialCategoryState.includes(val);
 
                                     $chk.prop('checked', shouldBeChecked);
+                                    if (!shouldBeChecked) {
+                                        $chk.removeAttr('checked');
+                                    }
+                                    $chk.attr('aria-checked', shouldBeChecked ? 'true' : 'false');
                                     $chk.siblings('label').toggleClass('selected', shouldBeChecked);
                                 });
                             }
@@ -4339,6 +4372,8 @@ window.StyxProgress = new StyxProgressWidget();
                             if (typeof serendipity.catsList === 'function') {
                                 serendipity.catsList();
                             }
+
+                            isCancellingModal = false;
                         });
                     }
                 });
@@ -4541,7 +4576,7 @@ window.StyxProgress = new StyxProgressWidget();
                         // -----------------------------------------------------------------
                         $modalDialog.off('close.dialog_tags').on('close.dialog_tags', function () {
                             const dialogEl = this;
-                            const wasCancelled = dialogEl.returnValue !== 'submit' && dialogEl.returnValue !== 'confirm';
+                            const wasCancelled = dialogEl.returnValue !== 'submit';
 
                             if (wasCancelled) {
                                 // Rollback main input to snapshot state
@@ -4793,7 +4828,7 @@ window.StyxProgress = new StyxProgressWidget();
         // =========================================================================
 
         // Live filter for Category selection in Entry Editor
-        $(document).on('input keyup', '#categoryfilter', function () {
+        $(document).on('input', '#categoryfilter', function () {
             serendipity.liveFilters(this, '#edit_entry_category .form_check', 'label');
         });
 
