@@ -1,6 +1,9 @@
 Version 5.2.x
  ------------------------------------------------------------------------
 
+ * Fix serendipity_styx.js Modal categories live search reset to find the real
+   dialog field.
+
  * Fix serendipity_styx.js handleTaxonomyJump () placement and fix/improve for
    freetags isCancellingTagsModal via close(x) button.
 
