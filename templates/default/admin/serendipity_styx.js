@@ -4898,9 +4898,15 @@ window.StyxProgress = new StyxProgressWidget();
         $(document).on('click', '.reset_livefilter', function (e) {
             e.preventDefault();
             const targetId = $(this).attr('data-target');
-            if (targetId) {
-                const $target = $(`#${targetId}`);
-                $target.val('').trigger('input').trigger('keyup').focus();
+            if (!targetId) return;
+
+            const $dialog = $(this).closest('dialog');
+            const $target = $dialog.length
+                ? $dialog.find(`#${targetId}`).first()
+                : $(`#${targetId}`).first();
+
+            if ($target.length) {
+                $target.val('').trigger('input').focus();
             }
         });
 
