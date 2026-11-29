@@ -448,7 +448,7 @@ function serendipity_toDateTimeMapper(string $format, ?int $timestamp = null, ?s
         '%A' => 'EEEE',   // A full textual representation of the day Sunday through Saturday
         '%b' => 'LLL',    // Abbreviated month name, based on the locale Jan through Dec
         '%B' => 'MMMM',   // Full month name, based on the locale January through December
-        '%h' => 'MMM',    // Abbreviated month name, based on the locale (an alias of %b) Jan through Dec
+        '%h' => 'LLL',    // Abbreviated month name, based on the locale (an alias of %b) Jan through Dec
     ];
 
     $intl_formatter = function (\DateTimeInterface $timestamp, string $format) use ($intl_formats, $locale) {
@@ -500,14 +500,12 @@ function serendipity_toDateTimeMapper(string $format, ?int $timestamp = null, ?s
         // Week
         '%U' => function ($timestamp) {
             // Number of weeks between date and first Sunday of year
-            $day = new \DateTime(sprintf('%d-01 Sunday', $timestamp->format('Y')));
-            return sprintf('%02u', 1 + ($timestamp->format('z') - $day->format('z')) / 7);
+            return sprintf('%02u', intdiv((int) $timestamp->format('z') + 7 - (int) $timestamp->format('w'), 7));
         },
         '%V' => 'W',
         '%W' => function ($timestamp) {
             // Number of weeks between date and first Monday of year
-            $day = new \DateTime(sprintf('%d-01 Monday', $timestamp->format('Y')));
-            return sprintf('%02u', 1 + ($timestamp->format('z') - $day->format('z')) / 7);
+            return sprintf('%02u', intdiv((int) $timestamp->format('z') + 7 - ((int) $timestamp->format('w') + 6) % 7, 7));
         },
 
         // Month
@@ -519,7 +517,7 @@ function serendipity_toDateTimeMapper(string $format, ?int $timestamp = null, ?s
         // Year
         '%C' => function ($timestamp) {
             // Century (-1): 19 for 20th century
-            return floor($timestamp->format('Y') / 100);
+            return sprintf('%02d', intdiv((int) $timestamp->format('Y'), 100));
         },
         '%g' => function ($timestamp) {
             return substr($timestamp->format('o'), -2);
@@ -558,7 +556,11 @@ function serendipity_toDateTimeMapper(string $format, ?int $timestamp = null, ?s
         '%x' => $intl_formatter,
     ];
 
-    $out = preg_replace_callback('/(?<!%)(%[a-zA-Z])/', function ($match) use ($translation_table, $timestamp) {
+    // %% is matched as its own token, so that "%%%Y" becomes "%" followed by the year
+    $out = preg_replace_callback('/%%|%([_#-]?)([a-zA-Z])/', function ($match) use ($translation_table, $timestamp) {
+        if ($match[0] == '%%') {
+            return '%';
+        }
         if ($match[1] == '%n') {
             return "\n";
         }
@@ -579,8 +581,6 @@ function serendipity_toDateTimeMapper(string $format, ?int $timestamp = null, ?s
             return $replace($timestamp, $match[1]);
         }
     }, $format);
-
-    $out = str_replace('%%', '%', $out);
 
     return $out;
 }
