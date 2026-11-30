@@ -1,6 +1,8 @@
 Version 5.2.x
  ------------------------------------------------------------------------
 
+ * Fix serendipity_styx.js sequence lists drag&drop ...(entryproperties plugin)
+
  * Add allowlisted SQLite connection options ("experimental", thanks to @mmitch
    for the initial idea).
 
