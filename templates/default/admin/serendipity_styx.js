@@ -764,7 +764,8 @@ class StyxSortable {
             if (!elemBelow) return;
 
             const targetContainer = elemBelow.closest('.pluginmanager_container');
-            const targetItem = elemBelow.closest('.pluginmanager_plugin');
+            // itemSelector is '.pluginmanager_plugin' and 'sequence_item'
+            const targetItem = elemBelow.closest(this.itemSelector);
 
             if (targetContainer) {
                 if (targetItem && targetItem !== this.placeholder) {
@@ -5363,14 +5364,29 @@ window.StyxProgress = new StyxProgressWidget();
          * ========================================================== */
         if (!window.browserFeatures || !window.browserFeatures.touch) {
             document.querySelectorAll('.pluginmanager_container').forEach(container => {
+                const isSequence = container.classList.contains('sequence_container') || container.id === 'sequence';
+
                 new StyxSortable(container, {
                     handle: '.pluginmanager_grablet',
+                    item: isSequence ? 'li.sequence_item' : 'li, .pluginmanager_plugin',
                     onUpdate: (draggedItem) => {
                         if (!draggedItem) return;
 
                         const targetContainer = draggedItem.closest('.pluginmanager_container');
-                        const placement = targetContainer ? targetContainer.dataset.placement : null;
+                        if (!targetContainer) return;
 
+                        if (isSequence) {
+                            const sequenceInput = document.getElementById('sequence_value');
+                            if (sequenceInput) {
+                                const order = Array.from(targetContainer.querySelectorAll('li.sequence_item'))
+                                    .map(li => li.id)
+                                    .filter(Boolean);
+                                sequenceInput.value = order.join(',');
+                            }
+                            return;
+                        }
+
+                        const placement = targetContainer.dataset.placement;
                         if (placement) {
                             const select = draggedItem.querySelector('select[name$="[placement]"]');
                             if (select) {
