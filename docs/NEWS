@@ -1,6 +1,32 @@
 Version 5.2.x
  ------------------------------------------------------------------------
 
+ * Add allowlisted SQLite connection options ("experimental", thanks to @mmitch
+   for the initial idea).
+
+   Apply a small set of validated SQLite PRAGMA settings after opening a
+   database connection. Accept typed options instead of arbitrary SQL, and
+   keep the defaults unchanged. Supported options:
+        - busy_timeout: 0..60000 milliseconds
+        - mmap_size: 0..268435456 bytes
+        - journal_mode: WAL or DELETE
+   Styx currently only supports these three options for security to not open up
+   an injection black hole. Surely PRAGMA allows more, but some of these affect
+   runtime access, while others are once, or periodically only. If you find
+   other generic tuning options that are not standard or set per default, and
+   worth to add, please give us a note and explanation to extend our supported
+   options.
+   Implementation EXAMPLE in your "..config_local" as Private User Variable:
+    $serendipity['sqliteOptions'] = [
+        'busy_timeout' => 10000,
+        'mmap_size'    => 16777216,
+        // Optional: WAL affects concurrent access and backups and can improve
+        //           parallel read operations, but it generates additional
+        //           WAL/SHM files and is not suitable for every file system
+        //           or backup method.
+        // 'journal_mode' => 'WAL',
+    ];
+
  * Fix serendipity_styx.js Modal categories live search reset to find the real
    dialog field.
 
