@@ -132,6 +132,10 @@ function serendipity_db_connect() : false|object {
         $serendipity['dbConn'] = false;
     }
 
+    if ($serendipity['dbConn'] instanceof \PDO) {
+        serendipity_db_apply_sqlite_options();
+    }
+
     return $serendipity['dbConn'];
 }
 

@@ -58,6 +58,8 @@ function serendipity_db_connect() : object {
     // SQLite3 doesn't support persistent connections
     $serendipity['dbConn'] = sqlite3_open((defined('S9Y_DATA_PATH') ? S9Y_DATA_PATH : $serendipity['serendipityPath']) . $serendipity['dbName'] . '.db');
 
+    serendipity_db_apply_sqlite_options();
+
     return $serendipity['dbConn'];
 }
 

@@ -234,4 +234,61 @@ function serendipity_db_get_unixTimestamp(string $field = '', bool $cts = false)
     }
 }
 
+/**
++ * Apply the explicitly supported SQLite connection options.
++ *
++ * This deliberately accepts values, not SQL statements. That prevents this
++ * configuration hook from becoming a general-purpose SQL execution mechanism.
++ *
++ * Supported options:
++ *   - busy_timeout: 0..60000 milliseconds
++ *   - mmap_size: 0..268435456 bytes
++ *   - journal_mode: WAL or DELETE
++ *
++ * @access private
++ */
+function serendipity_db_apply_sqlite_options() : void {
+    global $serendipity;
+
+    $options = $serendipity['sqliteOptions'] ?? null;
+    if (!is_array($options)) {
+        return;
+    }
+
+    $pragmas = array();
+
+    foreach (array(
+        'busy_timeout' => 60000,
+        'mmap_size'    => 268435456,
+    ) as $name => $maximum) {
+        if (!array_key_exists($name, $options)) {
+            continue;
+        }
+
+        $value = filter_var($options[$name], FILTER_VALIDATE_INT);
+        if ($value !== false && $value >= 0 && $value <= $maximum) {
+            $pragmas[] = 'PRAGMA ' . $name . ' = ' . $value;
+        }
+    }
+
+    if (isset($options['journal_mode']) && is_string($options['journal_mode'])) {
+        $journalMode = strtoupper(trim($options['journal_mode']));
+        if (in_array($journalMode, array('WAL', 'DELETE'), true)) {
+            $pragmas[] = "PRAGMA journal_mode = '" . $journalMode . "'";
+        }
+    }
+
+    foreach ($pragmas as $sql) {
+        try {
+            $result = serendipity_db_query($sql, false, 'both', false, false, false, true);
+            if ($result === false) {
+                error_log('Styx: Unable to apply SQLite connection option: ' . $sql);
+            }
+        } catch (\Throwable $e) {
+            // Tuning is optional; a failed option must not take the site down.
+            error_log('Styx: Unable to apply SQLite connection option: ' . $sql);
+        }
+    }
+}
+
 /* vim: set sts=4 ts=4 expandtab : */

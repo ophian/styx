@@ -62,6 +62,8 @@ function serendipity_db_connect() : object {
         $serendipity['dbConn'] = $function($serendipity['dbName'] . '.db');
     }
 
+    serendipity_db_apply_sqlite_options();
+
     return $serendipity['dbConn'];
 }
 
