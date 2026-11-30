@@ -768,7 +768,7 @@ class StyxSortable {
             const targetItem = elemBelow.closest(this.itemSelector);
 
             if (targetContainer) {
-                if (targetItem && targetItem !== this.placeholder) {
+                if (targetItem && targetItem !== this.placeholder && targetContainer.contains(targetItem)) {
                     const bounding = targetItem.getBoundingClientRect();
                     const offset = moveEvent.clientY - bounding.top - (bounding.height / 2);
 
