@@ -1,6 +1,8 @@
 Version 5.2.x
  ------------------------------------------------------------------------
 
+ * default/styx: Improve Image and Title scaling in media preview modals
+
  * Fix serendipity_styx.js sequence lists drag&drop ...(entryproperties plugin)
 
  * Add allowlisted SQLite connection options ("experimental", thanks to @mmitch
