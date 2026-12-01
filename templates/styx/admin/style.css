@@ -2784,7 +2784,7 @@ dialog.styx-modal {
 .media_fullsize_figure img,
 .media_fullsize_figure img.smp-img {
     touch-action: pan-x pan-y pinch-zoom;
-    max-width: 100%;
+    max-width: 84dvw;
     height: auto;
 }
 
@@ -2912,8 +2912,7 @@ dialog.styx-modal.styx-modal-child .smp-content {
     padding: 0.5rem 0;
     text-align: center;
     font-size: 0.875rem;
-    min-width: 360px;
-    width: min-content; /* see dialog.styx-modal .styx-modal-container*/
+    width: 100%; /* see dialog.styx-modal .styx-modal-container*/
 }
 
 /* Close Button Positioning & Alignment */
