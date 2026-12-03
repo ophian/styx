@@ -368,7 +368,7 @@ if (!serendipity_db_connect()) {
 // Load Configuration options from the database
 
 if (defined('USE_MEMSNAP')) {
-    echo memSnap('Framework init');
+    echo memSnap('Framework loaded');
 }
 
 // Load the default prompts
