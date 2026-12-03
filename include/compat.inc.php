@@ -45,24 +45,29 @@ function memSnap(string $tshow = '') : string|bool {
         return false;
     }
 
-    if ($avail === false) {
-        return true;
-    } elseif ($avail === null) {
-        if (function_exists('memory_get_usage')) {
-            $avail = memory_get_usage();
-        } else {
+    if ($avail === null) {
+        if (!function_exists('memory_get_usage')) {
             $avail = false;
             return false;
         }
-    }
 
-    if ($memUsage === 0) {
+        $avail = memory_get_usage();
         $memUsage = $avail;
     }
 
+    if ($avail === false) {
+        return true;
+    }
+
     $current = memory_get_usage();
+    $difference = $current - $memUsage;
     $memUsage = $current;
-    return '[' . date('d.m.Y H:i') . '] ' . number_format($current - $memUsage, 2, ',', '.') . ' label "' . $tshow . '", totaling ' . number_format($current, 2, ',', '.') . '<br />' . "\n";
+
+    return '[' . date('d.m.Y H:i') . '] '
+        . number_format($difference, 2, ',', '.')
+        . ' label "' . $tshow
+        . '", totaling ' . number_format($current, 2, ',', '.')
+        . "<br />\n";
 }
 
 /**
