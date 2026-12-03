@@ -421,24 +421,25 @@ function serendipity_isValidTimeStamp(string $timestamp) : bool {
  * @author BohwaZ <https://bohwaz.net/>
  * @see https://gist.github.com/bohwaz/42fc223031e2b2dd2585aab159a20f30
  */
-function serendipity_toDateTimeMapper(string $format, ?int $timestamp = null, ?string $locale = null): string {
+function serendipity_toDateTimeMapper(string $format, int|string|\DateTimeInterface|null $timestamp = null, ?string $locale = null) : string {
 
     if (null === $timestamp) {
-        $timestamp = new \DateTime;
-    }
-    elseif (is_numeric($timestamp)) {
-        $timestamp = date_create('@' . $timestamp);
+        $timestamp = new \DateTimeImmutable;
+    } elseif ($timestamp instanceof \DateTimeInterface) {
+        $timestamp = \DateTimeImmutable::createFromInterface($timestamp);
+    } elseif (is_string($timestamp) && !preg_match('/^-?\d+$/D', trim($timestamp))) {
+        $date = date_create($timestamp);
 
-        if ($timestamp) {
-            $timestamp->setTimezone(new \DateTimezone(date_default_timezone_get()));
+        if ($date === false) {
+            throw new \InvalidArgumentException('Invalid date string: ' . $timestamp);
         }
-    }
-    elseif (is_string($timestamp)) {
-        $timestamp = date_create($timestamp);
-    }
 
-    if (!($timestamp instanceof \DateTimeInterface)) {
-        throw new \InvalidArgumentException('The given $timestamp argument is neither a valid UNIX timestamp, a valid date-time string nor a DateTime object.');
+        // $date === false check is important to keep since createFromMutable() may return DateTimeImmutable
+        $timestamp = \DateTimeImmutable::createFromMutable($date);
+    } else {
+        $unixTimestamp = serendipity_normalizeTimestamp($timestamp);
+
+        $timestamp = (new \DateTimeImmutable('@' . $unixTimestamp))->setTimezone(new \DateTimeZone(date_default_timezone_get()));
     }
 
     $locale = substr((string) $locale, 0, 5);
@@ -586,6 +587,56 @@ function serendipity_toDateTimeMapper(string $format, ?int $timestamp = null, ?s
 }
 
 /**
+ * Returns a normalized timestamp format for integers, Date strings and DateTime Objects
+ *
+ * Args:
+ *      - The timestamp to convert
+ *
+ * Returns:
+ *      - Timestamp integer
+ * @access public
+ */
+function serendipity_normalizeTimestamp(int|string|\DateTimeInterface|null $timestamp) : int {
+    if ($timestamp === null) {
+        return time();
+    }
+
+    if ($timestamp instanceof \DateTimeInterface) {
+        return $timestamp->getTimestamp();
+    }
+
+    if (is_string($timestamp)) {
+        $timestamp = trim($timestamp);
+
+        // Treat an integer string as a UNIX timestamp.
+        if (preg_match('/^-?\d+$/D', $timestamp)) {
+            $parsed = filter_var($timestamp, FILTER_VALIDATE_INT);
+
+            if ($parsed === false) {
+                throw new \InvalidArgumentException(
+                    'UNIX timestamp is outside the supported integer range.'
+                );
+            }
+
+            return $parsed;
+        }
+
+        // Interpret other strings as dates.
+        $parsed = strtotime($timestamp);
+
+        if ($parsed === false) {
+            throw new \InvalidArgumentException(
+                'Invalid date string: ' . $timestamp
+            );
+        }
+
+        return $parsed;
+    }
+
+    return $timestamp;
+}
+
+/**
  * Returns a timestamp formatted according to the current Server timezone offset
  *
  * Args:
@@ -596,18 +647,22 @@ function serendipity_toDateTimeMapper(string $format, ?int $timestamp = null, ?s
  *      - Timestamp integer
  * @access public
  */
-function serendipity_serverOffsetHour(int|string|DateTime|null $timestamp = null, ?bool $negative = false): int {
+function serendipity_serverOffsetHour(int|string|\DateTimeInterface|null $timestamp = null, ?bool $negative = false) : int {
     global $serendipity;
 
-    if ($timestamp === null) {
-        $timestamp = time();
+    $timestamp = serendipity_normalizeTimestamp($timestamp);
+
+    $offset = $serendipity['serverOffsetHours'] ?? 0;
+
+    if (!is_numeric($offset) || (float) $offset === 0.0) {
+        return $timestamp;
     }
 
-    if (empty($serendipity['serverOffsetHours']) || !is_numeric($serendipity['serverOffsetHours']) || $serendipity['serverOffsetHours'] == 0) {
-        return (int) $timestamp;
-    } else {
-        return (int) $timestamp + (($negative ? -$serendipity['serverOffsetHours'] : $serendipity['serverOffsetHours']) * 60 * 60);
-    }
+    $offsetSeconds = (int) round((float) $offset * 3600);
+
+    return $negative
+        ? $timestamp - $offsetSeconds
+        : $timestamp + $offsetSeconds;
 }
 
 /**
@@ -663,33 +718,47 @@ function serendipity_strftime(string $format, int|string|false|null $timestamp =
     global $serendipity;
 
     if ($useDate) {
+        if ($timestamp === null || $timestamp === false) {
+            $timestamp = time();
+        } else {
+            $timestamp = serendipity_normalizeTimestamp($timestamp);
+        }
+
         $out = date($format, $timestamp);
     } else {
-        switch($serendipity['calendar']) {
-            default:
+        switch ($serendipity['calendar']) {
             case 'gregorian':
+            default:
                 if ($timestamp === null || $timestamp === false) {
                     $timestamp = serendipity_serverOffsetHour();
                 } elseif ($useOffset) {
                     $timestamp = serendipity_serverOffsetHour($timestamp);
+                } else {
+                    $timestamp = serendipity_normalizeTimestamp($timestamp);
                 }
+
                 /*
                   strftime is infected by thread unsafe locales, which is plenty of reason to deprecate it, with additional pro reasons for doing so being its disparate functionality among different os-es and libc's.
                   Deprecation also doesn't mean removal, which won't happen until PHP 9, giving developers plenty of time to move to a saner threadsafe locale API based on intl/icu.
                   cheers Derick
                   done!
                 */
-                $out = serendipity_toDateTimeMapper($format, (int) $timestamp, WYSIWYG_LANG);
+                $out = serendipity_toDateTimeMapper($format, $timestamp, WYSIWYG_LANG);
                 break;
 
             case 'persian-utf8':
                 if ($timestamp === null || $timestamp === false) {
                     $timestamp = serendipity_serverOffsetHour();
                 } elseif ($useOffset) {
-                    $timestamp = serendipity_serverOffsetHour($timestamp);
+                    $timestamp = serendipity_serverOffsetHour(
+                        serendipity_normalizeTimestamp($timestamp)
+                    );
+                } else {
+                    $timestamp = serendipity_normalizeTimestamp($timestamp);
                 }
 
                 require_once S9Y_INCLUDE_PATH . 'include/functions_calendars.inc.php';
+
                 $out = persian_strftime_utf($format, $timestamp);
                 break;
         }
