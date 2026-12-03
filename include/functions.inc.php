@@ -1020,16 +1020,41 @@ function serendipity_walkRecursive(iterable $ary, ?string $child_name = 'id', ?s
 function serendipity_chainByLevel(iterable $users) : iterable {
     global $serendipity;
 
+    $_users = array();
     $soop = serendipity_checkPermission('adminUsersMaintainOthers'); // check privileges same (<) OR others (<=)
     if ($soop) {
         foreach($users AS $user => $userdata) {
-            if ($userdata['userlevel'] <= $serendipity['serendipityUserlevel'] || $userdata['authorid'] == $serendipity['authorid'] || $serendipity['serendipityUserlevel'] >= USERLEVEL_ADMIN) {
+            if (!is_array($userdata)
+                || !isset($userdata['userlevel'], $userdata['authorid'])
+                || !is_numeric($userdata['userlevel'])
+                || !is_numeric($userdata['authorid'])) {
+                continue;
+            }
+
+            $userlevel = (int) $userdata['userlevel'];
+            $authorid = (int) $userdata['authorid'];
+
+            if ($userlevel <= $serendipity['serendipityUserlevel']
+                || $authorid == $serendipity['authorid']
+                || $serendipity['serendipityUserlevel'] >= USERLEVEL_ADMIN) {
                 $_users[] = $userdata;
             }
         }
     } else {
         foreach($users AS $user => $userdata) {
-            if ($userdata['userlevel'] < $serendipity['serendipityUserlevel'] || $userdata['authorid'] == $serendipity['authorid'] || $serendipity['serendipityUserlevel'] >= USERLEVEL_ADMIN) {
+            if (!is_array($userdata)
+                || !isset($userdata['userlevel'], $userdata['authorid'])
+                || !is_numeric($userdata['userlevel'])
+                || !is_numeric($userdata['authorid'])) {
+                continue;
+            }
+
+            $userlevel = (int) $userdata['userlevel'];
+            $authorid = (int) $userdata['authorid'];
+
+            if ($userlevel < $serendipity['serendipityUserlevel']
+                || $authorid == $serendipity['authorid']
+                || $serendipity['serendipityUserlevel'] >= USERLEVEL_ADMIN) {
                 $_users[] = $userdata;
             }
         }
@@ -1316,7 +1341,9 @@ function serendipity_utf8_encode(string $string) : ?string {
 function serendipity_rss_getguid(iterable $entry, ?bool $comments = false) : string {
     global $serendipity;
 
-    $id = (isset($entry['entryid']) && $entry['entryid'] != '' ? $entry['entryid'] : $entry['id']);
+    $id = (isset($entry['entryid']) && $entry['entryid'] != '')
+        ? $entry['entryid']
+        : ($entry['id'] ?? 0);
 
     // When using %id%, we can make the GUID shorter and independent from the title.
     // If not using %id%, the entryid needs to be used for uniqueness.
@@ -1331,10 +1358,10 @@ function serendipity_rss_getguid(iterable $entry, ?bool $comments = false) : str
         $title,
         'baseURL',
         true,
-        array('timestamp' => $entry['timestamp'])
+        array('timestamp' => $entry['timestamp'] ?? 0)
     );
 
-    if ($comments == true) {
+    if ($comments && isset($entry['commentid'])) {
         $guid .= '#c' . $entry['commentid'];
     }
 
@@ -1421,30 +1448,64 @@ function serendipity_track_referrer(int $entry = 0) : void {
     global $serendipity;
 
     // Tracking disabled.
-    if ($serendipity['trackReferrer'] === false) {
+    if (($serendipity['trackReferrer'] ?? true) === false) {
         return;
     }
 
-    if (isset($_SERVER['HTTP_REFERER'])) {
-        if (stristr($_SERVER['HTTP_REFERER'], $serendipity['baseURL']) !== false) {
+    $referer = $_SERVER['HTTP_REFERER'] ?? '';
+    if (is_string($referer) && $referer !== '') {
+        $baseURL = $serendipity['baseURL'] ?? '';
+
+        if (is_string($baseURL)
+            && $baseURL !== ''
+            && stristr($referer, $baseURL) !== false) {
             return;
         }
 
         if (!isset($serendipity['_blockReferer']) || !is_array($serendipity['_blockReferer'])) {
-            // Only generate an array once per call
-            $serendipity['_blockReferer'] = array();
-            $serendipity['_blockReferer'] = explode(';', $serendipity['blockReferer'] ?? '');
+            $blockedReferers = $serendipity['blockReferer'] ?? '';
+            if (!is_string($blockedReferers)) {
+                $blockedReferers = '';
+            }
+
+            $serendipity['_blockReferer'] = array_values(array_filter(
+                array_map('trim', explode(';', $blockedReferers)),
+                static fn(string $hostname): bool => $hostname !== ''
+            ));
         }
 
-        $url_parts  = parse_url($_SERVER['HTTP_REFERER']);
-        $host_parts = explode('.', $url_parts['host']);
-        if (!$url_parts['host'] ||
-            str_contains($url_parts['host'], $_SERVER['SERVER_NAME'])) {
+        try {
+            $url_parts = parse_url($referer);
+        } catch (\ValueError) {
             return;
         }
 
-        foreach($serendipity['_blockReferer'] AS $idx => $hostname) {
-            if (@str_contains($url_parts['host'], $hostname)) {
+        if (!is_array($url_parts)) {
+            return;
+        }
+
+        $scheme     = (string) ($url_parts['scheme'] ?? '');
+        $host       = (string) ($url_parts['host'] ?? '');
+        $port       = (string) ($url_parts['port'] ?? '');
+        $path       = (string) ($url_parts['path'] ?? '');
+        $query      = substr((string) ($url_parts['query'] ?? ''), 0, 255);
+        $serverName = (string) ($_SERVER['SERVER_NAME'] ?? '');
+
+        if ($host === '' || ($serverName !== '' && str_contains($host, $serverName))) {
+            return;
+        }
+
+        foreach ($serendipity['_blockReferer'] as $hostname) {
+            if (!is_string($hostname)) {
+                continue;
+            }
+
+            $hostname = trim($hostname);
+            if ($hostname === '') {
+                continue;
+            }
+
+            if (str_contains($host, $hostname)) {
                 return;
             }
         }
@@ -1456,41 +1517,48 @@ function serendipity_track_referrer(int $entry = 0) : void {
         $ts       = serendipity_db_get_interval('ts');
         $interval = serendipity_db_get_interval('interval', 900);
 
-        $url_parts['query'] = substr($url_parts['query'], 0, 255);
+        $remoteAddr = $_SERVER['REMOTE_ADDR'] ?? null;
+        if (!is_string($remoteAddr) || $remoteAddr === '') {
+            return;
+        }
 
         $suppressq = "SELECT count(1)
                       FROM {$serendipity['dbPrefix']}suppress
-                      WHERE ip = '" . serendipity_db_escape_string($_SERVER['REMOTE_ADDR']) . "'
-                      AND scheme = '" . serendipity_db_escape_string($url_parts['scheme']) . "'
-                      AND port = '" . serendipity_db_escape_string($url_parts['port']) . "'
-                      AND host = '" . serendipity_db_escape_string($url_parts['host']) . "'
-                      AND path = '" . serendipity_db_escape_string($url_parts['path']) . "'
-                      AND query = '" . serendipity_db_escape_string($url_parts['query']) . "'
+                      WHERE ip = '" . serendipity_db_escape_string($remoteAddr) . "'
+                      AND scheme = '" . serendipity_db_escape_string($scheme) . "'
+                      AND port = '" . serendipity_db_escape_string($port) . "'
+                      AND host = '" . serendipity_db_escape_string($host) . "'
+                      AND path = '" . serendipity_db_escape_string($path) . "'
+                      AND query = '" . serendipity_db_escape_string($query) . "'
                       AND last > $ts - $interval";
 
         $suppressp = "DELETE FROM {$serendipity['dbPrefix']}suppress
-                      WHERE ip = '" . serendipity_db_escape_string($_SERVER['REMOTE_ADDR']) . "'
-                      AND scheme = '" . serendipity_db_escape_string($url_parts['scheme']) . "'
-                      AND host = '" . serendipity_db_escape_string($url_parts['host']) . "'
-                      AND port = '" . serendipity_db_escape_string($url_parts['port']) . "'
-                      AND query = '" . serendipity_db_escape_string($url_parts['query']) . "'
-                      AND path = '" . serendipity_db_escape_string($url_parts['path']) . "'";
+                      WHERE ip = '" . serendipity_db_escape_string($remoteAddr) . "'
+                      AND scheme = '" . serendipity_db_escape_string($scheme) . "'
+                      AND host = '" . serendipity_db_escape_string($host) . "'
+                      AND port = '" . serendipity_db_escape_string($port) . "'
+                      AND query = '" . serendipity_db_escape_string($query) . "'
+                      AND path = '" . serendipity_db_escape_string($path) . "'";
 
         $suppressu = "INSERT INTO {$serendipity['dbPrefix']}suppress
                       (ip, last, scheme, host, port, path, query)
                       VALUES (
-                      '" . serendipity_db_escape_string($_SERVER['REMOTE_ADDR']) . "',
+                      '" . serendipity_db_escape_string($remoteAddr) . "',
                       $ts,
-                      '" . serendipity_db_escape_string($url_parts['scheme']) . "',
-                      '" . serendipity_db_escape_string($url_parts['host']) . "',
-                      '" . serendipity_db_escape_string($url_parts['port']) . "',
-                      '" . serendipity_db_escape_string($url_parts['path']) . "',
-                      '" . serendipity_db_escape_string($url_parts['query']) . "'
+                      '" . serendipity_db_escape_string($scheme) . "',
+                      '" . serendipity_db_escape_string($host) . "',
+                      '" . serendipity_db_escape_string($port) . "',
+                      '" . serendipity_db_escape_string($path) . "',
+                      '" . serendipity_db_escape_string($query) . "'
                       )";
 
         $count = serendipity_db_query($suppressq, true);
 
-        if ($count[0] == 0) {
+        if (!is_array($count) || !isset($count[0])) {
+            return;
+        }
+
+        if ((int) $count[0] === 0) {
             serendipity_db_query($suppressu);
             return;
         }
@@ -1537,8 +1605,29 @@ function serendipity_track_referrer_gc() : void {
 function serendipity_track_url(string $list, string $url, int $entry_id = 0) : void {
     global $serendipity;
 
-    $url_parts = parse_url($url);
-    $url_parts['query'] = isset($url_parts['query']) ? substr($url_parts['query'], 0, 255) : '';
+    if (!in_array($list, ['exits', 'referrers'], true)) {
+        return;
+    }
+
+    try {
+        $url_parts = parse_url($url);
+    } catch (\ValueError) {
+        return;
+    }
+
+    if (!is_array($url_parts)) {
+        return;
+    }
+
+    $scheme = (string) ($url_parts['scheme'] ?? '');
+    $host   = (string) ($url_parts['host'] ?? '');
+    $port   = (string) ($url_parts['port'] ?? '');
+    $path   = (string) ($url_parts['path'] ?? '');
+    $query  = substr((string) ($url_parts['query'] ?? ''), 0, 255);
+
+    if ($host === '') {
+        return;
+    }
 
     serendipity_db_query(
       @sprintf(
@@ -1554,11 +1643,11 @@ function serendipity_track_url(string $list, string $url, int $entry_id = 0) : v
 
         $serendipity['dbPrefix'],
         $list,
-        serendipity_db_escape_string($url_parts['scheme']),
-        serendipity_db_escape_string($url_parts['host']),
-        serendipity_db_escape_string($url_parts['port']),
-        serendipity_db_escape_string($url_parts['path']),
-        serendipity_db_escape_string($url_parts['query']),
+        serendipity_db_escape_string($scheme),
+        serendipity_db_escape_string($host),
+        serendipity_db_escape_string($port),
+        serendipity_db_escape_string($path),
+        serendipity_db_escape_string($query),
         date('Y-m-d'),
         ($entry_id != 0) ? "AND entry_id = '". $entry_id ."'" : ''
       )
@@ -1575,11 +1664,11 @@ function serendipity_track_url(string $list, string $url, int $entry_id = 0) : v
             $list,
             $entry_id,
             date('Y-m-d'),
-            serendipity_db_escape_string($url_parts['scheme']),
-            serendipity_db_escape_string($url_parts['host']),
-            serendipity_db_escape_string($url_parts['port']),
-            serendipity_db_escape_string($url_parts['path']),
-            serendipity_db_escape_string($url_parts['query'])
+            serendipity_db_escape_string($scheme),
+            serendipity_db_escape_string($host),
+            serendipity_db_escape_string($port),
+            serendipity_db_escape_string($path),
+            serendipity_db_escape_string($query)
           )
         );
     }
@@ -1662,18 +1751,30 @@ function serendipity_displayTopUrlList(string $list, int $limit, bool $use_links
     $output = '<span class="serendipityReferer">';
     if (is_array($rows)) {
         foreach($rows AS $row) {
-            if ($use_links) {
+            if (!is_array($row)) {
+                continue;
+            }
+
+            $scheme = (string) ($row['scheme'] ?? '');
+            $host = (string) ($row['host'] ?? '');
+            $total = (string) ($row['total'] ?? '0');
+
+            if ($host === '') {
+                continue;
+            }
+
+           if ($use_links) {
                 $output .= sprintf(
                     '<span class="block_level"><a href="%1$s://%2$s" title="%2$s" >%2$s</a> (%3$s) </span>',
-                    htmlspecialchars($row['scheme']),
-                    htmlspecialchars($row['host']),
-                    htmlspecialchars($row['total'])
+                    htmlspecialchars($scheme),
+                    htmlspecialchars($host),
+                    htmlspecialchars($total)
                 );
             } else {
                 $output .= sprintf(
                     '<span class="block_level">%1$s (%2$s) </span>',
-                    htmlspecialchars($row['host']),
-                    htmlspecialchars($row['total'])
+                    htmlspecialchars($host),
+                    htmlspecialchars($total)
                 );
             }
         }
