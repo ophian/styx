@@ -1,6 +1,12 @@
 Version 5.2.x
  ------------------------------------------------------------------------
 
+ * Fix/Improve timestamp normalization for locale-aware date formatting in
+       serendipity_toDateTimeMapper(),
+       serendipity_serverOffsetHour(),
+       serendipity_strftime().
+   Introduces a new helper function serendipity_normalizeTimestamp() for types.
+
  * Fix memSnap() to return the difference to the starting init
 
  * default/styx: Improve Image and Title scaling in media preview modals
