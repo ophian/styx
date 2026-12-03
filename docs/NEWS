@@ -1,6 +1,13 @@
 Version 5.2.x
  ------------------------------------------------------------------------
 
+ * Fix & guard optional array keys in URL tracking in
+       serendipity_chainByLevel()
+       serendipity_rss_getguid()
+       serendipity_track_referrer()
+       serendipity_track_url()
+       serendipity_displayTopUrlList()
+
  * Fix/Improve timestamp normalization for locale-aware date formatting in
        serendipity_toDateTimeMapper(),
        serendipity_serverOffsetHour(),
