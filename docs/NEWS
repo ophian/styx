@@ -1,6 +1,9 @@
 Version 5.2.x
  ------------------------------------------------------------------------
 
+ * Secure some given SQL variables and change serendipity_updateCategory() and
+   caller in categories.inc for the same reason and fragment.
+
  * Fix & guard optional array keys in URL tracking in
        serendipity_chainByLevel()
        serendipity_rss_getguid()
