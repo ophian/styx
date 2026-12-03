@@ -333,16 +333,22 @@ function serveAuthorPage(iterable $matches, bool $is_multiauth = false) : void {
     }
 
     $uInfo = serendipity_fetchUsers($serendipity['GET']['viewAuthor']);
-    $serendipity['uInfo'][0] = ['realname' => $uInfo[0]['realname'], 'username' => $uInfo[0]['username'], 'email' => $uInfo[0]['email']]; // Selected give-away for userprofiles since $GLOBALS['uInfo'] is gone in 'entries_header'
+    $author = is_array($uInfo) ? ($uInfo[0] ?? null) : null;
 
-    if (!is_array($uInfo)) {
+    if (!is_array($author)) {
         $serendipity['view'] = '404';
         $serendipity['viewtype'] = '404_3';
 
         header(serendipity_getServerProtocol() . ' 404 Not found');
         header('Status: 404 Not found');
     } else {
-        $serendipity['head_title']    = sprintf(ENTRIES_BY, $uInfo[0]['realname']);
+        $serendipity['uInfo'][0] = [
+            'realname' => $author['realname'] ?? '',
+            'username' => $author['username'] ?? '',
+            'email'    => $author['email'] ?? '',
+        ]; // Selected give-away for userprofiles since $GLOBALS['uInfo'] is gone in 'entries_header'
+
+        $serendipity['head_title'] = sprintf(ENTRIES_BY, $author['realname'] ?? '');
         $serendipity['head_subtitle'] = $serendipity['blogTitle'];
     }
 
