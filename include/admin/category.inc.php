@@ -12,7 +12,16 @@ if (!serendipity_checkPermission('adminCategories')) {
     return;
 }
 
-$admin_category = (!serendipity_checkPermission('adminCategoriesMaintainOthers') ? 'AND (authorid = 0 OR authorid = ' . (int) $serendipity['authorid'] . ')' : '');
+$canMaintainOthers = serendipity_checkPermission('adminCategoriesMaintainOthers');
+
+$admin_category = !$canMaintainOthers
+    ? 'AND (authorid = 0 OR authorid = ' . (int) $serendipity['authorid'] . ')'
+    : '';
+
+$perUserId = !$canMaintainOthers
+    ? (int) $serendipity['authorid']
+    : null;
+
 $data = array();
 $data['closed'] = false;
 
@@ -74,7 +83,7 @@ if (isset($_POST['SAVE']) && serendipity_checkFormToken()) {
                                             WHERE categoryid = ". (int) $parentid);
                 $data['subcat'] = sprintf(ALREADY_SUBCATEGORY, htmlspecialchars($r[0]['category_name']), htmlspecialchars($name));
             } else {
-                serendipity_updateCategory($cid, $name, $desc, $authorid, $icon, (int) $parentid, (int) $_sort_order, (int) $_hide_sub, $admin_category);
+                serendipity_updateCategory($cid, $name, $desc, $authorid, $icon, (int) $parentid, (int) $_sort_order, (int) $_hide_sub, $perUserId);
                 serendipity_ACLGrant($cid, 'category', 'read', $serendipity['POST']['cat']['read_authors']);
                 serendipity_ACLGrant($cid, 'category', 'write', $serendipity['POST']['cat']['write_authors']);
             }

@@ -1079,8 +1079,21 @@ function serendipity_fetchUsers(int|null|string $user = '', iterable|string|null
     global $serendipity;
 
     $where = '';
-    if (!empty($user)) {
-        $where = "WHERE a.authorid = '" . (int) $user ."'";
+
+    if ($user !== '' && $user !== null) {
+        if (is_int($user)) {
+            $userId = $user;
+        } elseif (is_string($user) && preg_match('/\A[0-9]+\z/', $user)) {
+            $userId = filter_var($user, FILTER_VALIDATE_INT);
+        } else {
+            return [];
+        }
+
+        if ($userId === false || $userId <= 0) {
+            return [];
+        }
+
+        $where = 'WHERE a.authorid = ' . $userId;
     }
 
     $query_select   = '';
@@ -1130,13 +1143,38 @@ function serendipity_fetchUsers(int|null|string $user = '', iterable|string|null
                LEFT OUTER JOIN {$serendipity['dbPrefix']}groupconfig AS gc
                             ON (gc.property = 'hiddenGroup' AND gc.id = ag.groupid AND gc.value = 'true')";
             $where .= ' AND gc.id IS NULL ';
-        } elseif (is_array($group)) {
-            foreach($group AS $g) {
-                $in_groups[] = (int) ($g['id'] ?? $g); // be nice to debug sessions
+        } elseif (is_iterable($group)) {
+            $in_groups = [];
+
+            foreach ($group as $g) {
+                $id = is_array($g) ? ($g['id'] ?? null) : $g; // be nice to debug sessions
+
+                if (is_int($id)) {
+                    $validatedId = $id;
+                } elseif (is_string($id) && preg_match('/\A[0-9]+\z/', $id)) {
+                    $validatedId = filter_var($id, FILTER_VALIDATE_INT);
+                } else {
+                    continue;
+                }
+
+                if ($validatedId !== false && $validatedId > 0) {
+                    $in_groups[] = $validatedId;
+                }
             }
+
+            if ($in_groups === []) {
+                return [];
+            }
+
             $group_sql = implode(', ', $in_groups);
         } else {
-            $group_sql = (int) $group;
+            $groupId = filter_var($group, FILTER_VALIDATE_INT);
+
+            if ($groupId === false || $groupId <= 0) {
+                return [];
+            }
+
+            $group_sql = (string) $groupId;
         }
 
         $querystring = "SELECT $query_distinct
@@ -1723,6 +1761,10 @@ function serendipity_displayTopExits(int $limit = 10, bool $use_links = true, in
 function serendipity_displayTopUrlList(string $list, int $limit, bool $use_links = true, int $interval = 7) : string {
     global $serendipity;
 
+    if (!in_array($list, ['exits', 'referrers'], true)) {
+        return '';
+    }
+
     if ($limit) {
         $limit = serendipity_db_limit_sql($limit);
     }
@@ -1913,12 +1955,21 @@ function serendipity_addCategory(string $name, string $desc, int $authorid, stri
  *      - The new category parent ID integer
  *      - The new category sort order integer
  *      - The new category subcat hiding string
+ *      - Author ID restriction; null means unrestricted.
  * Returns:
  *      - void
  * @access public
  */
-function serendipity_updateCategory(int $cid, string $name, string $desc, int $authorid, string $icon, int $parentid, int $sort_order = 0, int $hide_sub = 0, string $admin_category = '') : void {
+function serendipity_updateCategory(int $cid, string $name, string $desc, int $authorid, string $icon, int $parentid, int $sort_order = 0, int $hide_sub = 0, ?int $restrict_authorid = null) : void {
     global $serendipity;
+
+    $restriction = '';
+
+    if ($restrict_authorid !== null) {
+        $restriction = ' AND (authorid = 0 OR authorid = '
+            . (int) $restrict_authorid
+            . ')';
+    }
 
     $query = "UPDATE {$serendipity['dbPrefix']}category
                     SET category_name = '". serendipity_db_escape_string($name) ."',
@@ -1929,7 +1980,7 @@ function serendipity_updateCategory(int $cid, string $name, string $desc, int $a
                         sort_order = ". $sort_order . ",
                         hide_sub = ". $hide_sub . "
                     WHERE categoryid = ". $cid .
-                        serendipity_db_escape_string($admin_category);
+                        $restriction;
     serendipity_db_query($query);
     serendipity_plugin_api::hook_event('backend_category_update', $cid);
 
