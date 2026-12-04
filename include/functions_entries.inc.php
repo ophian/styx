@@ -567,7 +567,7 @@ function serendipity_fetchEntryData(iterable &$ret) : void {
  * Fetch a single entry by a specific condition
  *
  * Args:
- *      - The column to compare $val against (like 'id')
+ *      - The column to compare $val against (like 'id'). Core and Plugins use the 'id', simplistically, so being open to other fieldnames is just a theoretical issue.
  *      - The value of the column $key to compare with (like '4711')
  *      - Indicates if the full entry will be fetched (body+extended: TRUE), or only the body (FALSE)
  *      - Indicates whether drafts should be fetched. Probably uses a string type to avoid confusions with fetchEntries() parameter.
