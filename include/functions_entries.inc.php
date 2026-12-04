@@ -2045,10 +2045,10 @@ function serendipity_printArchives() : void {
  * Args:
  *      - The type of count to show: "entries", "trackbacks", "comments", "...categories", "medias.."
  * Returns:
- *      - The counted number, the array or True on empty, False on fail
+ *      - The counted number, the array, True on empty, False on fail
  * @access public
  */
-function serendipity_getTotalCount(string $what) : iterable|string|bool {
+function serendipity_getTotalCount(string $what) : iterable|string|int|bool {
     global $serendipity;
 
     switch($what) {
@@ -2062,7 +2062,6 @@ function serendipity_getTotalCount(string $what) : iterable|string|bool {
                                           WHERE c.entryid IS NULL
                                             $opp", false, 'assoc');
             return $res;
-            break;
 
         case 'entriesbycat':
             // ... and you never know what admin or chiefs do..., but IMHO better than a strict set authorid only.
@@ -2074,38 +2073,36 @@ function serendipity_getTotalCount(string $what) : iterable|string|bool {
                                           WHERE e.authorid $opp
                                        GROUP BY cat", false, 'assoc');
             return $res;
-            break;
 
         case 'mediabypath':
             $res = serendipity_db_query("SELECT path AS cat, COUNT(path) AS num
                                            FROM {$serendipity['dbPrefix']}images
                                        GROUP BY cat", false, 'assoc');
             return is_array($res) ? $res : array();
-            break;
 
         case 'comments':
             $res = serendipity_db_query("SELECT SUM(e.comments) AS sum
                                            FROM {$serendipity['dbPrefix']}entries AS e
                                           WHERE e.isdraft = 'false'
                                                 " . (!serendipity_db_bool($serendipity['showFutureEntries']) ? ' AND e.timestamp  <= ' . serendipity_db_time() : ''), true, 'assoc');
-            return $res['sum'];
-            break;
+            return is_array($res) ? (int) ($res['sum'] ?? 0) : $res;
 
         case 'trackbacks':
             $res = serendipity_db_query("SELECT SUM(e.trackbacks) AS sum
                                            FROM {$serendipity['dbPrefix']}entries AS e
                                           WHERE e.isdraft = 'false'
                                                 " . (!serendipity_db_bool($serendipity['showFutureEntries']) ? ' AND e.timestamp  <= ' . serendipity_db_time() : ''), true, 'assoc');
-            return $res['sum'];
-            break;
+            return is_array($res) ? (int) ($res['sum'] ?? 0) : $res;
 
         case 'entries':
             $res = serendipity_db_query("SELECT COUNT(e.id) AS sum
                                            FROM {$serendipity['dbPrefix']}entries AS e
                                           WHERE e.isdraft = 'false'
                                                 " . (!serendipity_db_bool($serendipity['showFutureEntries']) ? ' AND e.timestamp  <= ' . serendipity_db_time() : ''), true, 'assoc');
-            return $res['sum'];
-            break;
+            return is_array($res) ? (int) ($res['sum'] ?? 0) : $res;
+
+        default:
+            return 0;
 
     }
 }

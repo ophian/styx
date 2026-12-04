@@ -644,7 +644,8 @@ function serendipity_smarty_getTotalCount(iterable $params, null|string|\Smarty_
         return null;
     }
 
-    return serendipity_getTotalCount($params['what']);
+    $count = serendipity_getTotalCount((string) $params['what']);
+    return is_int($count) || is_string($count) ? (string) $count : null;
 }
 
 /**
