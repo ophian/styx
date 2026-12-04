@@ -530,6 +530,10 @@ function &serendipity_fetchEntries(mixed $range = null, bool $full = true, strin
 function serendipity_fetchEntryData(iterable &$ret) : void {
     global $serendipity;
 
+    if (!is_array($ret)) {
+        $ret = iterator_to_array($ret, true); // catch a traversable (...future)
+    }
+
     $search_ids = array(); // An array to hold all ids of the entry we want to fetch.
     $assoc_ids  = array(); // A temporary key association container to not have to loop through the return array once again.
 
