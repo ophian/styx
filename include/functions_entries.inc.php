@@ -287,15 +287,30 @@ function &serendipity_fetchEntries(mixed $range = null, bool $full = true, strin
         $endts   = serendipity_serverOffsetHour((int) $range[1], true);
         $cond['and'] = " WHERE e.timestamp >= $startts AND e.timestamp <= $endts";
     } else {
-        if ($modified_since) {
-            $unix_modified = strtotime($modified_since);
-            if ($unix_modified !== false) {
-                $cond['and'] = ' WHERE last_modified >= ' . (int) $unix_modified;
-                if (!empty($limit)) {
-                    $limit = ($limit > $serendipity['max_fetch_limit'] ? $limit : $serendipity['max_fetch_limit']);
-                }
-                $cond['orderby'] = 'last_modified DESC';
+        $unix_modified = null;
+
+        if (is_int($modified_since)) {
+            // Integers represent an already-normalized Unix timestamp.
+            $unix_modified = $modified_since;
+        } elseif (is_string($modified_since) && $modified_since !== '') {
+            $parsed = strtotime($modified_since);
+            if ($parsed !== false) {
+                $unix_modified = $parsed;
             }
+        } elseif ($modified_since !== false && $modified_since !== null) {
+            throw new \InvalidArgumentException(
+                '$modified_since must be an integer timestamp, a date string, false, or null.'
+            );
+        }
+
+        if ($unix_modified !== null) {
+            $cond['and'] = ' WHERE last_modified >= ' . $unix_modified;
+            if (!empty($limit)) {
+                $limit = ($limit > $serendipity['max_fetch_limit'])
+                    ? $limit
+                    : $serendipity['max_fetch_limit'];
+            }
+            $cond['orderby'] = 'last_modified DESC';
         }
     }
 
