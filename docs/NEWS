@@ -1,21 +1,24 @@
 Version 5.2.x
  ------------------------------------------------------------------------
 
- * Secure some given SQL variables and change serendipity_updateCategory() and
-   caller in categories.inc for the same reason and fragment.
+ * Run Statical API Audit on parameter & return types for consistency, access
+   robustness, type normalization and validation:
 
- * Fix & guard optional array keys in URL tracking in
-       serendipity_chainByLevel()
-       serendipity_rss_getguid()
-       serendipity_track_referrer()
-       serendipity_track_url()
-       serendipity_displayTopUrlList()
-
- * Fix/Improve timestamp normalization for locale-aware date formatting in
-       serendipity_toDateTimeMapper(),
-       serendipity_serverOffsetHour(),
-       serendipity_strftime().
-   Introduces a new helper function serendipity_normalizeTimestamp() for types.
+   - Functions API:
+     * Secure some given SQL variables and change serendipity_updateCategory()
+       and caller in categories.inc for the same reason and fragment.
+     * Fix & guard optional array keys in URL tracking in
+           serendipity_chainByLevel()
+           serendipity_rss_getguid()
+           serendipity_track_referrer()
+           serendipity_track_url()
+           serendipity_displayTopUrlList()
+     * Fix/Improve timestamp normalization for locale-aware date formatting in
+           serendipity_toDateTimeMapper(),
+           serendipity_serverOffsetHour(),
+           serendipity_strftime().
+       Introduces a new helper function serendipity_normalizeTimestamp() for
+       types.
 
  * Fix memSnap() to return the difference to the starting init
 
