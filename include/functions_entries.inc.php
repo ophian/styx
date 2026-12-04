@@ -1850,16 +1850,16 @@ function serendipity_generateCategoryList(iterable $cats, iterable $select = arr
 function serendipity_updateEntryCategories(int $postid, iterable $categories) : void {
     global $serendipity;
 
-    if (!$postid || !$categories) {
+    if (!is_array($categories)) {
+        $categories = iterator_to_array($categories, false); // false sets new index
+    }
+
+    if (!$postid || $categories === []) {
         return;
     }
 
     $query = "DELETE FROM {$serendipity['dbPrefix']}entrycat WHERE entryid = " . $postid;
     serendipity_db_query($query);
-
-    if (!is_array($categories)) {
-        $categories = array(0 => $categories);
-    }
 
     foreach($categories AS $idx => $cat) {
         $query = "INSERT INTO {$serendipity['dbPrefix']}entrycat (categoryid, entryid) VALUES (" . (int) $cat . ", " . $postid . ")";
