@@ -627,6 +627,10 @@ switch($serendipity['GET']['adminAction']) {
         $newLoc = '?' . serendipity_setFormToken('url') . '&amp;serendipity[action]=admin&amp;serendipity[adminModule]=entries&amp;serendipity[adminAction]=doDelete&amp;serendipity[id]=' . (int) $serendipity['GET']['id'];
 
         $entry = serendipity_fetchEntry('id', $serendipity['GET']['id'], true, 1);
+        if (!is_array($entry)) {
+            // Nada! There's a glitch in the matrix. Try again!
+            break;
+        }
         $data['switched_output'] = true;
         $data['is_delete']       = true;
         $data['newLoc']          = $newLoc;
@@ -643,15 +647,32 @@ switch($serendipity['GET']['adminAction']) {
             break;
         }
 
-        $ids = '';
-        $data['rip_entry'] = array();
-        foreach($serendipity['POST']['multiDelete'] AS $idx => $id) {
-            $ids .= $id . ',';
+        $ids = [];
+        $data['rip_entry'] = [];
+
+        foreach ($serendipity['POST']['multiDelete'] as $id) {
             $entry = serendipity_fetchEntry('id', $id, true, 1);
-            $data['is_multidelete'] = true;
-            $data['rip_entry'][]    = sprintf(DELETE_SURE, $entry['id'] . ' - ' . htmlspecialchars($entry['title']));
+
+            if (!is_array($entry) || !isset($entry['id'], $entry['title'])) {
+                continue;
+            }
+
+            $ids[] = (int) $entry['id'];
+            $data['rip_entry'][] = sprintf(
+                DELETE_SURE,
+                $entry['id'] . ' - ' . htmlspecialchars($entry['title'])
+            );
         }
-        $newLoc = '?' . serendipity_setFormToken('url') . '&amp;serendipity[action]=admin&amp;serendipity[adminModule]=entries&amp;serendipity[adminAction]=doMultiDelete&amp;serendipity[id]=' . $ids;
+
+        if ($ids === []) {
+            break;
+        }
+
+        $newLoc = '?' . serendipity_setFormToken('url')
+            . '&amp;serendipity[action]=admin&amp;serendipity[adminModule]=entries&amp;serendipity[adminAction]=doMultiDelete&amp;serendipity[id]='
+            . implode(',', $ids);
+
+        $data['is_multidelete'] = true;
         $data['switched_output'] = true;
         $data['newLoc']          = $newLoc;
         break;
@@ -661,7 +682,7 @@ switch($serendipity['GET']['adminAction']) {
             break;
         }
         $entry = serendipity_fetchEntry('id', $serendipity['GET']['id'], true, 1);
-        if ($entry === false) {
+        if (!is_array($entry)) {
             echo '<span class="msg_notice"><span class="icon-info-circled"></span> ' . sprintf(NO_ENTRIES_BLAHBLAH, 'ID '.(int) $serendipity['GET']['id'])  . ' - ' .PERMISSIONS."?</span>\n";
             break; // don't allow entryform fallback if given entry is false or set false by failing permission
         }
