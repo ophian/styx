@@ -20,6 +20,17 @@ Version 5.2.x
        Introduces a new helper function serendipity_normalizeTimestamp() for
        types.
 
+   - Entries API:
+     * Harden serendipity_fetchEntries() SQL fragment.
+       - Improve $modified_since paramter handler for robustness against types.
+     * Secure serendipity_fetchEntryData() parameter type "iterable" against
+       traversable as an example for a possible future
+     * Improve return types for serendipity_getTotalCount() and wrapper caller
+     * Normalize iterable categories before updating entry associations in
+       serendipity_updateEntryCategories()
+     * entries: Better validate perPage/page request parameters
+     * entries: Check some return type issues on delete/multidelete/edit cases
+
  * Fix memSnap() to return the difference to the starting init
 
  * default/styx: Improve Image and Title scaling in media preview modals
