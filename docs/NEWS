@@ -22,7 +22,7 @@ Version 5.2.x
 
    - Entries API:
      * Harden serendipity_fetchEntries() SQL fragment.
-       - Improve $modified_since paramter handler for robustness against types.
+       - Improve $modified_since parameter handler for robustness against types
      * Secure serendipity_fetchEntryData() parameter type "iterable" against
        traversable as an example for a possible future
      * Improve return types for serendipity_getTotalCount() and wrapper caller
