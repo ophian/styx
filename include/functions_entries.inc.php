@@ -1851,7 +1851,7 @@ function serendipity_updateEntryCategories(int $postid, iterable $categories) : 
     global $serendipity;
 
     if (!is_array($categories)) {
-        $categories = iterator_to_array($categories, false); // false sets new index
+        $categories = iterator_to_array($categories, false); // false reindexes the generator values and already prevents duplicate iterator keys from overwriting categories
     }
 
     if (!$postid || $categories === []) {
