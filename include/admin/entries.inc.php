@@ -400,9 +400,24 @@ switch($serendipity['GET']['adminAction']) {
         if (!empty($serendipity['GET']['selectpage'])) {
             $serendipity['GET']['page'] = $serendipity['GET']['selectpage'] - 1;
         }
-        $perPage = !empty($serendipity['GET']['sort']['perPage']) ? $serendipity['GET']['sort']['perPage'] : $per_page[0];
-        $page    = isset($serendipity['GET']['page']) ? (int) $serendipity['GET']['page'] : null;
-        $offSet  = $perPage*$page;
+
+        $rawPerPage = $serendipity['GET']['sort']['perPage'] ?? null;
+        $parsedPerPage = is_string($rawPerPage) || is_int($rawPerPage)
+            ? filter_var($rawPerPage, FILTER_VALIDATE_INT)
+            : false;
+
+        $allowedPerPage = array_map('intval', $per_page);
+        $perPage = ($parsedPerPage !== false && in_array($parsedPerPage, $allowedPerPage, true))
+            ? $parsedPerPage
+            : (int) $per_page[0];
+
+        $rawPage = $serendipity['GET']['page'] ?? 0;
+        $parsedPage = is_string($rawPage) || is_int($rawPage)
+            ? filter_var($rawPage, FILTER_VALIDATE_INT)
+            : false;
+        $page = ($parsedPage !== false && $parsedPage >= 0) ? $parsedPage : 0;
+
+        $offSet = $perPage * $page;
 
         if (empty($serendipity['GET']['sort']['ordermode']) || $serendipity['GET']['sort']['ordermode'] != 'ASC') {
             $serendipity['GET']['sort']['ordermode'] = 'DESC';
