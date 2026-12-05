@@ -31,6 +31,12 @@ Version 5.2.x
      * entries: Better validate perPage/page request parameters
      * entries: Check some return type issues on delete/multidelete/edit cases
 
+   - Images API:
+     * Fix wrong 1st parameter type bug in serendipity_purgeVariations()
+     * Extend serendipity_formatImageGD() return type for false failure
+     * Improve serendipity_fetchImageFromDatabase() return call handlers in
+       images.inc for robustness and forward pushes.
+
  * Fix memSnap() to return the difference to the starting init
 
  * default/styx: Improve Image and Title scaling in media preview modals
