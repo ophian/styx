@@ -56,10 +56,10 @@ Version 5.2.x
      * Better guard serendipity_getAllPermissionNames() against ...DB boolean
        (failures).
      * Refactor serendipity_checkFormToken() to secure against
-       - Missing old_session Cookie
+       - Missing old_session Cookie and
        - Prevents timing side channels during token comparison and avoids type
          coercions.
-       - Type checking against tampered arrays
+       - Sets Type checking against tampered arrays and
        - Intercept empty session IDs so that a hash of an empty string cannot
          be silently accepted as valid.
 
