@@ -37,6 +37,18 @@ Version 5.2.x
      * Improve serendipity_fetchImageFromDatabase() return call handlers in
        images.inc for robustness and forward pushes.
 
+   - Installer API:
+     * Improve serendipity_ini_bytesize() to always return an int type
+     * Fix serendipity_installFiles() to immediately return if the htaccess
+       template fails for read.
+
+   - Upgrader API:
+     * Fix serendipity_cleanUpDirectories_SPL() recursion using an unavailable
+       Iterator-API-Method.
+       - Future Fix: First, materialize each true *traversable* as another
+                     example of the iterable/is_array() discrepancy.
+     * Fix wrong return type issue handover in serendipity_purgeTemplatesCache()
+
  * Fix memSnap() to return the difference to the starting init
 
  * default/styx: Improve Image and Title scaling in media preview modals
