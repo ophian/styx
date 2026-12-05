@@ -1198,7 +1198,8 @@ function serendipity_purgeTemplatesCache(bool|iterable $themes = false) : bool {
     if ($themes === true) {
         // check Styx 3.0 current first items - the jpg file is there, all others are 3.0 dev + only
         if (file_exists($path . '/1024px.jpg') && !file_exists($path . '/1024px_preview.png') && !file_exists($path . '/1024px.webp') && !file_exists($path . '/1024px_preview.webp')) {
-            return serendipity_removeDeadFiles_SPL($path);
+            serendipity_removeDeadFiles_SPL($path); // returns void
+            return true;
         }
     } else {
         $files = @scandir($path);
