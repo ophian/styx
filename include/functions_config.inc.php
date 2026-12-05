@@ -2472,20 +2472,29 @@ function serendipity_checkFormToken(bool $output = true) : bool {
     global $serendipity;
 
     $token = '';
-    if (!empty($serendipity['POST']['token'])) {
+    if (!empty($serendipity['POST']['token']) && is_string($serendipity['POST']['token'])) {
         $token = $serendipity['POST']['token'];
-    } elseif (!empty($serendipity['GET']['token'])) {
+    } elseif (!empty($serendipity['GET']['token']) && is_string($serendipity['GET']['token'])) {
         $token = $serendipity['GET']['token'];
     }
 
-    if (empty($token)) {
-        if ($output) echo serendipity_reportXSRF('token', false);
+    if ($token === '') {
+        if ($output) {
+            echo serendipity_reportXSRF('token', false);
+        }
         return false;
     }
 
-    if ($token != hash('xxh3', session_id()) &&
-        $token != hash('xxh3', $serendipity['COOKIE']['old_session'])) {
-        if ($output) echo serendipity_reportXSRF('token', false);
+    $currentSession = session_id();
+    $validCurrent = $currentSession !== '' && hash_equals(hash('xxh3', $currentSession), $token);
+
+    $oldSession = $serendipity['COOKIE']['old_session'] ?? '';
+    $validOld = is_string($oldSession) && $oldSession !== '' && hash_equals(hash('xxh3', $oldSession), $token);
+
+    if (!$validCurrent && !$validOld) {
+        if ($output) {
+            echo serendipity_reportXSRF('token', false);
+        }
         return false;
     }
 
