@@ -2886,7 +2886,7 @@ function serendipity_generateVariations(?int $id = null) : bool|int|null {
  *      - Num $i(tems) to purge/purged OR NULL
  * @access private
  */
-function serendipity_purgeVariations(?int $path = null, bool $doPurge = false) : ?int {
+function serendipity_purgeVariations(?string $path = null, bool $doPurge = false) : ?int {
     global $serendipity;
 
     if (empty($serendipity['useWebPFormat']) || empty($path)) {// also used for avif - bind to
