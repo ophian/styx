@@ -1938,6 +1938,10 @@ function &serendipity_getAllPermissionNames() : iterable {
     $DBperms =& serendipity_getDBPermissionNames();
     $perms   = serendipity_getPermissionNames();
 
+    if (is_bool($DBperms)) {
+        $DBperms = [];
+    }
+
     foreach($DBperms AS $perm) {
         if (!isset($perms[$perm['property']])) {
             $perms[$perm['property']] = array();
