@@ -944,8 +944,13 @@ function serendipity_installFiles(string $serendipity_core = '') : iterable|true
         $template = 'htaccess' . $htaccess_cgi . '_normal.tpl';
     }
 
-    if (!($a = file(S9Y_INCLUDE_PATH . 'include/tpl/' . $template, 1))) {
+    $template_file = S9Y_INCLUDE_PATH . 'include/tpl/' . $template;
+
+    $a = file($template_file, 1);
+    if ($a === false) {
+        $errs ??= [];
         $errs[] = ERROR_TEMPLATE_FILE;
+        return $errs;
     }
 
     // When we write this file we cannot rely on the constants defined
