@@ -3854,7 +3854,7 @@ function serendipity_functionsGD(string $infilename, ?int $q = null) : false|ite
  *      - Array containing width/height of the new image
  * @access public
  */
-function serendipity_formatImageGD(string $infilename, string $outfilename, string $format) : iterable {
+function serendipity_formatImageGD(string $infilename, string $outfilename, string $format) : iterable|false {
 
     $ifunc = serendipity_functionsGD($infilename, 100);  // Currently this effects WebP formats only, and makes the format to WebP conversion inadvisable, where the infile has already been optimized for the Web.
     $ofunc = serendipity_functionsGD($outfilename, 100); // Ditto
