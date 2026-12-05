@@ -161,7 +161,15 @@ switch ($serendipity['GET']['adminAction']) {
         }
 
         $messages = array();
-        $parts = explode(',', $serendipity['GET']['id']);
+        $parts = array_values(array_filter(
+            array_map('intval', explode(',', (string) ($serendipity['GET']['id'] ?? ''))),
+            static fn (int $id): bool => $id > 0
+        ));
+
+        if ($parts === []) {
+            break;
+        }
+
         $data['case_do_multidelete'] = true;
         foreach($parts AS $id) {
             $id = (int) $id;
@@ -207,20 +215,23 @@ switch ($serendipity['GET']['adminAction']) {
         }
         $_multiSelectImages = $serendipity['POST']['multiSelect'];
         unset($serendipity['POST']['multiSelect']);
+        $files = [];
         foreach($_multiSelectImages AS $media_id) {
             $file = serendipity_fetchImageFromDatabase((int) $media_id);
-            serendipity_prepareMedia($file);
-            $file['props'] =& serendipity_fetchMediaProperties((int) $media_id);
-            #if (is_object($serendipity['logger'])) { $serendipity['logger']->debug("ML_SELECTMULTIGALLERYITEMS: Images MediaProperties: " . print_r($file['props'],true)); }
-            serendipity_plugin_api::hook_event('media_getproperties_cached', $file['props']['base_metadata'], $file['realfile']);
-            // serendipity_fetchMediaProperties() returns either with subgroup key properties or without, by case having saved the media items properties page before. Do not trust viewed items, since they may be copy-placed EXIF data of the image itself not having been saved.
-            $file['prop_imagecomment'] = htmlspecialchars(($file['props']['base_property']['ALL']['COMMENT1'] ?? ($file['props']['base_property']['COMMENT1'] ?? '')));
-            $file['prop_alt']          = htmlspecialchars(($file['props']['base_property']['ALL']['ALT']      ?? ($file['props']['base_property']['ALT']      ?? '')));
-            $file['prop_title']        = htmlspecialchars(($file['props']['base_property']['ALL']['TITLE']    ?? ($file['props']['base_property']['TITLE']    ?? '')));
-            unset($file['props']); // we don't need this bloat, except the three above
-            unset($file['thumb_header']); // img (encoded) header data will make json_encode() fail and return nothing
-            unset($file['header']);
-            $files[] = &$file;
+            if (is_array($file)) {
+                serendipity_prepareMedia($file);
+                $file['props'] =& serendipity_fetchMediaProperties((int) $media_id);
+                #if (is_object($serendipity['logger'])) { $serendipity['logger']->debug("ML_SELECTMULTIGALLERYITEMS: Images MediaProperties: " . print_r($file['props'],true)); }
+                serendipity_plugin_api::hook_event('media_getproperties_cached', $file['props']['base_metadata'], $file['realfile']);
+                // serendipity_fetchMediaProperties() returns either with subgroup key properties or without, by case having saved the media items properties page before. Do not trust viewed items, since they may be copy-placed EXIF data of the image itself not having been saved.
+                $file['prop_imagecomment'] = htmlspecialchars(($file['props']['base_property']['ALL']['COMMENT1'] ?? ($file['props']['base_property']['COMMENT1'] ?? '')));
+                $file['prop_alt']          = htmlspecialchars(($file['props']['base_property']['ALL']['ALT']      ?? ($file['props']['base_property']['ALT']      ?? '')));
+                $file['prop_title']        = htmlspecialchars(($file['props']['base_property']['ALL']['TITLE']    ?? ($file['props']['base_property']['TITLE']    ?? '')));
+                unset($file['props']); // we don't need this bloat, except the three above
+                unset($file['thumb_header']); // img (encoded) header data will make json_encode() fail and return nothing
+                unset($file['header']);
+                $files[] = &$file;
+            }
             unset($file); // keep this to prevail overwrite!!!!
         }
         $media['files'] = $files;
@@ -292,19 +303,31 @@ switch ($serendipity['GET']['adminAction']) {
         }
 
         // case bulk multicheck delete
-        $ids = '';
-        $data['rip_image']        = array();
-        $data['case_multidelete'] = true;
-        foreach($serendipity['POST']['multiCheck'] AS $idx => $id) {
-            $ids .= (int) $id . ',';
+        $ids = [];
+        $data['rip_image'] = [];
+        foreach($serendipity['POST']['multiCheck'] AS $id) {
             $image = serendipity_fetchImageFromDatabase((int) $id);
-            $data['rip_image'][] = sprintf(DELETE_SURE, $image['id'] . ' - ' . htmlspecialchars($image['realname']));
+            if (!is_array($image) || !isset($image['id'], $image['realname'])) {
+                continue;
+            }
+
+            $ids[] = (int) $image['id'];
+            $data['rip_image'][] = sprintf(
+                DELETE_SURE,
+                $image['id'] . ' - ' . htmlspecialchars($image['realname'])
+            );
         }
+
+        if ($ids === []) {
+            break;
+        }
+        $data['case_multidelete'] = true;
+
         if (!isset($serendipity['adminFile'])) {
             $serendipity['adminFile'] = 'serendipity_admin.php';
         }
         $abortLoc = $serendipity['serendipityHTTPPath'] . $serendipity['adminFile'] . '?serendipity[adminModule]=images';
-        $newLoc   = $serendipity['serendipityHTTPPath'] . $serendipity['adminFile'] . '?' . serendipity_setFormToken('url') . '&amp;serendipity[action]=admin&amp;serendipity[adminModule]=images&amp;serendipity[adminAction]=doMultiDelete&amp;serendipity[id]=' . $ids;
+        $newLoc   = $serendipity['serendipityHTTPPath'] . $serendipity['adminFile'] . '?' . serendipity_setFormToken('url') . '&amp;serendipity[action]=admin&amp;serendipity[adminModule]=images&amp;serendipity[adminAction]=doMultiDelete&amp;serendipity[id]=' . implode(',', $ids);
         $data['case_confirm_deletion'] = true;
         $data['abortLoc'] = $abortLoc;
         $data['newLoc']   = $newLoc;
