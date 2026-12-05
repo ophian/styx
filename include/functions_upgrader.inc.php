@@ -1021,16 +1021,24 @@ function serendipity_cleanUpDirectories_SPL(?string $path = null) : ?true {
     try {
         $files = array();
         $files = new RecursiveIteratorIterator(
-            new RecursiveDirectoryIterator($path, RecursiveDirectoryIterator::SKIP_DOTS),
-            RecursiveIteratorIterator::CHILD_FIRST
+            new RecursiveDirectoryIterator(
+                    $path,
+                    RecursiveDirectoryIterator::SKIP_DOTS),
+                    RecursiveIteratorIterator::CHILD_FIRST
         );
-        foreach($files AS $fileinfo) {
-            if ($fileinfo->isDir()) {
-                // Count the number of "children" from the main directory iterator
-                if (iterator_count($files->getChildren()) === 0) {
-                    #DEBUG#echo $fileinfo->getRealPath()."\n<br>";
-                    @rmdir($fileinfo->getRealPath());
-                }
+        foreach ($files as $fileinfo) {
+            if (!$fileinfo->isDir()) {
+                continue;
+            }
+
+            $children = new FilesystemIterator(
+                $fileinfo->getRealPath(),
+                FilesystemIterator::SKIP_DOTS
+            );
+
+            if (iterator_count($children) === 0) {
+                #DEBUG#echo $fileinfo->getRealPath()."\n<br>";
+                @rmdir($fileinfo->getRealPath());
             }
         }
         return true;
