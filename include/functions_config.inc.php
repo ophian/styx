@@ -1599,7 +1599,7 @@ function serendipity_checkPermission(?string $permName = null, ?int $authorid = 
     $return = true;
 
     foreach($group[$authorid] AS $item) {
-        if (!isset($item[$permName])) {
+        if (!isset($item[$permName]) || !is_string($item[$permName])) {
             continue;
         }
 
