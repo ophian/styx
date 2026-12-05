@@ -49,6 +49,20 @@ Version 5.2.x
                      example of the iterable/is_array() discrepancy.
      * Fix wrong return type issue handover in serendipity_purgeTemplatesCache()
 
+   - Config API:
+     * Improve serendipity_checkPermission() for non- or unknown membership
+       types which were not sorted out and returned false. This could dilute
+       the authorization logic over the complete tree. Secure it!
+     * Better guard serendipity_getAllPermissionNames() against ...DB boolean
+       (failures).
+     * Refactor serendipity_checkFormToken() to secure against
+       - Missing old_session Cookie
+       - Prevents timing side channels during token comparison and avoids type
+         coercions.
+       - Type checking against tampered arrays
+       - Intercept empty session IDs so that a hash of an empty string cannot
+         be silently accepted as valid.
+
  * Fix memSnap() to return the difference to the starting init
 
  * default/styx: Improve Image and Title scaling in media preview modals
