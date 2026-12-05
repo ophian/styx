@@ -27,25 +27,24 @@ function serendipity_ini_bool(string|false $var) : bool {
  * Args:
  *      - String or Boolean evaluated size value from PHP.ini
  * Returns:
- *      - Integer bytesize OR the bool $val
+ *      - Integer bytesize
  * @access public
  */
-function serendipity_ini_bytesize(bool|string $val) : int|bool {
-    if (!is_numeric($val) || $val == '')
+function serendipity_ini_bytesize(bool|string $val) : int {
+    if (!is_numeric($val) || $val === '') {
         return 0;
+    }
 
-    switch(substr($val, -1)) {
+    switch (strtolower(substr((string) $val, -1))) {
         case 'k':
-        case 'K':
-            return (int) ($val * 1024);
-            break;
+            return (int) ((float) $val * 1024);
         case 'm':
-        case 'M':
-            return (int) ($val * 1048576);
-            break;
+            return (int) ((float) $val * 1048576);
+        case 'g':
+            return (int) ((float) $val * 1073741824);
         default:
-            return $val;
-   }
+            return (int) $val;
+    }
 }
 
 /**
