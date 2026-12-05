@@ -953,6 +953,14 @@ function serendipity_removeDeadFiles_SPL(?string $dir = null, string|iterable|nu
         return;
     }
 
+    // Check (possible future) Traversable objects to materialize to Array types
+    if ($deadfiles instanceof Traversable) {
+        $deadfiles = iterator_to_array($deadfiles, false);
+    }
+    if ($purgedir instanceof Traversable) {
+        $purgedir = iterator_to_array($purgedir, false);
+    }
+
     $debugSPL = false; // DEV debug only
     $iterator = new RecursiveIteratorIterator($_dir, RecursiveIteratorIterator::CHILD_FIRST, RecursiveIteratorIterator::CATCH_GET_CHILD); // path, mode, flag
     $search   = array("\\", '//');
