@@ -345,8 +345,10 @@ $perm = !serendipity_checkPermission('adminEntriesMaintainOthers') ? 'AND e.auth
 $sql = serendipity_db_query("SELECT COUNT(*) AS total FROM {$serendipity['dbPrefix']}comments c
                           LEFT JOIN {$serendipity['dbPrefix']}entries e ON (e.id = c.entry_id)
                               WHERE 1 = 1 $ctype $perm $and", true);
-
-$totalComments = $sql['total'];
+if (!isset($sql['total'])) {
+    echo '<span class="msg_error"><span class="icon-attention-circled" aria-hidden="true"></span> <strong>' . ERROR . ":</strong> Comment count could not be read. Plese check your DB Query or Log-Data !</span>\n";
+}
+$totalComments = (is_array($sql) && isset($sql['total'])) ? (int) $sql['total'] : 0;
 try {
     $pages = ($commentsPerPage == COMMENTS_FILTER_ALL ? 1 : ceil($totalComments/(int) $commentsPerPage));
 } catch(DivisionByZeroError $e){
