@@ -1132,33 +1132,22 @@ function serendipity_confirmMail(int $cid, string $hash) : bool|iterable {
              AND c.id     = '" . $cid . "'";
     $confirm = serendipity_db_query($q, true);
 
-    if ($confirm['entry_id'] > 0) {
-        serendipity_db_query("UPDATE {$serendipity['dbPrefix']}options
-                                 SET okey = 'mail_confirm'
-                               WHERE okey = 'mail_confirm" . serendipity_db_escape_string($hash) . "'");
-
-        serendipity_db_query("UPDATE {$serendipity['dbPrefix']}comments
-                                 SET status = 'pending'
-                               WHERE status = 'confirm" . serendipity_db_escape_string($hash) . "'
-                                 AND id     = '" . $cid . "'");
-
-        // TODO?
-        /* if (serendipity_db_bool($confirm['mail_comments'])) {
-            // Avoid crashes on NULL types
-            $name ??= '';
-            $email ??= '';
-            $url ??= '';
-            $comments ??= '';
-
-            serendipity_sendComment($cid, $row['email'], $name, $email, $url, $id, $row['title'], $comments, $type, serendipity_db_bool($ca['moderate_comments']));
-        }
-        */
-
-        serendipity_approveComment($cid, (int) $confirm['entry_id'], true);
-        return $confirm;
-    } else {
+    if (!is_array($confirm) || empty($confirm['entry_id']) || (int) $confirm['entry_id'] <= 0) {
         return false;
     }
+
+    serendipity_db_query("UPDATE {$serendipity['dbPrefix']}options
+                             SET okey = 'mail_confirm'
+                           WHERE okey = 'mail_confirm" . serendipity_db_escape_string($hash) . "'");
+
+    serendipity_db_query("UPDATE {$serendipity['dbPrefix']}comments
+                             SET status = 'pending'
+                           WHERE status = 'confirm" . serendipity_db_escape_string($hash) . "'
+                             AND id     = '" . $cid . "'");
+
+    serendipity_approveComment($cid, (int) $confirm['entry_id'], true);
+
+    return $confirm;
 }
 
 /**
