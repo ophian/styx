@@ -291,15 +291,24 @@ function serendipity_sanitizeEditorHtml(string $html) : string {
 
     $voids = array('area', 'base', 'br', 'col', 'command', 'embed', 'hr', 'img', 'input', 'keygen', 'link', 'meta', 'param', 'source', 'track', 'wbr');
 
-    foreach ($nodes as $node) {
-      if (!in_array($node->nodeName, $voids) && !strlen($node->textContent)) {
-        $node->parentNode->removeChild($node);
-      }
+    if ($nodes !== false) {
+        foreach ($nodes as $node) {
+            if (!in_array($node->nodeName, $voids, true) && strlen((string) $node->textContent) === 0 && $node->parentNode !== null) {
+                $node->parentNode->removeChild($node);
+            }
+        }
     }
 
+    $saved = $dom->saveHTML($dom->documentElement);
+
+    libxml_clear_errors();
     libxml_use_internal_errors(false); // reset
 
-    return str_replace(['<html><meta charset="utf-8">', '</html>'], '', $dom->saveHTML($dom->documentElement));
+    if (!is_string($saved)) {
+        return '';
+    }
+
+    return str_replace(['<html><meta charset="utf-8">', '</html>'], '', $saved);
 }
 
 /**
