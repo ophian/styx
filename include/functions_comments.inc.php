@@ -139,9 +139,9 @@ function serendipity_rememberComment() : void {
     if (isset($serendipity['POST']['remember'])) {
         serendipity_rememberCommentDetails(
           array(
-            'url'      => $serendipity['POST']['url'],
-            'name'     => $serendipity['POST']['name'],
-            'email'    => $serendipity['POST']['email'],
+            'url'      => $serendipity['POST']['url'] ?? '',
+            'name'     => $serendipity['POST']['name'] ?? '',
+            'email'    => $serendipity['POST']['email'] ?? '',
             'remember' => 'checked="checked"'
           )
         );
@@ -653,7 +653,7 @@ function serendipity_printComments(iterable $comments, int|string $parentid = 0,
             }
             $comment['url'] = strip_tags((string)$comment['url']); // via serendipity_smarty_printComments() to not error strip sanitizers
             if ($_SESSION['serendipityAuthedUser'] === true && isset($comment['id'])) {
-                $rel_referer = htmlspecialchars( str_replace($serendipity['serendipityHTTPPath'], '', $_SERVER['REQUEST_URI']), encoding: LANG_CHARSET );
+                $rel_referer = htmlspecialchars( str_replace($serendipity['serendipityHTTPPath'], '', $_SERVER['REQUEST_URI'] ?? ''), encoding: LANG_CHARSET );
                 $comment['link_delete'] = $serendipity['baseURL'] . 'comment.php?serendipity[delete]=' . $comment['id'] . '&amp;serendipity[entry]=' . $comment['entry_id'] . '&amp;serendipity[type]=comments&amp;serendipity[rel_referer]='.$rel_referer.'&amp;' . serendipity_setFormToken('url');
             }
 
@@ -786,7 +786,7 @@ function serendipity_printComments(iterable $comments, int|string $parentid = 0,
 function serendipity_printCommentsByAuthor() : bool {
     global $serendipity;
 
-    $type = serendipity_db_escape_string($serendipity['GET']['commentMode']);
+    $type = serendipity_db_escape_string((string) ($serendipity['GET']['commentMode'] ?? ''));
 
     $serendipity['allowHtmlComment'] ??= false;
 
@@ -986,9 +986,10 @@ function serendipity_allowCommentsToggle(int $entry_id, string $switch = 'disabl
 
         $query = "UPDATE {$serendipity['dbPrefix']}entries SET allow_comments = '" . ($switch == 'disable' ? 'false' : 'true') . "' WHERE id = '". $entry_id ."' $admin";
         serendipity_db_query($query);
-        if (serendipity_isResponseClean($_SERVER['HTTP_REFERER'])) {
+        $referer = $_SERVER['HTTP_REFERER'] ?? '';
+        if ($referer !== '' && serendipity_isResponseClean($referer)) {
             header('Status: 302 Found');
-            header('Location: '. $_SERVER['HTTP_REFERER']);
+            header('Location: ' . $referer);
             exit;
         }
     } else {
@@ -1185,7 +1186,7 @@ function serendipity_insertComment(int $id, iterable $commentInfo, string $type 
     }
     $title         = serendipity_db_escape_string(($commentInfo['title'] ?? ''));
     $comments      = $commentInfo['comment'];
-    $ip            = serendipity_db_escape_string(($commentInfo['ip'] ?? $_SERVER['REMOTE_ADDR']));
+    $ip            = serendipity_db_escape_string(($commentInfo['ip'] ?? ($_SERVER['REMOTE_ADDR'] ?? '')));
     $commentsFixed = serendipity_db_escape_string($commentInfo['comment']);
     $name          = serendipity_db_escape_string($commentInfo['name']);
     $url           = serendipity_db_escape_string($commentInfo['url']);
@@ -1640,7 +1641,7 @@ function serendipity_sendComment(int $comment_id, string $to, string $fromName, 
               . "\n" . LINK_TO_ENTRY . ': ' . $entryURI
               . "\n"
               . "\n" . REQUIRES_REVIEW         . ': ' . (($moderate_comment) ? YES : NO) . (isset($serendipity['moderate_reason']) ? ' (' . $serendipity['moderate_reason'] . ')' : '')
-              . "\n" . IP_ADDRESS . ': ' . $_SERVER['REMOTE_ADDR']
+              . "\n" . IP_ADDRESS . ': ' . $_SERVER['REMOTE_ADDR'] ?? ''
               . "\n" . NAME       . ': ' . $fromName
               . "\n" . EMAIL      . ': ' . $fromEmail
               . "\n" . HOMEPAGE   . ': ' . $fromUrl
