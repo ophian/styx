@@ -1167,6 +1167,10 @@ function serendipity_confirmMail(int $cid, string $hash) : bool|iterable {
 function serendipity_insertComment(int $id, iterable $commentInfo, string $type = 'NORMAL', string $source = 'internal', iterable $ca = array()) : bool|int {
     global $serendipity;
 
+    // Future Example Fix to run Traversables as Array before usage
+    $commentInfo = is_array($commentInfo) ? $commentInfo : iterator_to_array($commentInfo);
+    $ca          = is_array($ca) ? $ca : iterator_to_array($ca);
+
     if (!empty($ca['status'])) {
         $commentInfo['status'] = $ca['status'];
     }
