@@ -1399,6 +1399,8 @@ function serendipity_commentSubscriptionConfirm(string $hash) : ?int {
 
         return $cid;
     }
+
+    return null;
 }
 
 /**
