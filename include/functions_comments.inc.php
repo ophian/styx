@@ -75,7 +75,7 @@ function serendipity_checkCommentTokenModeration(string $uri) : void {
         $tokenparse = explode('_', $res[1]);
         // check that we got a 32 char token
         if (is_array($tokenparse)) {
-            if (strlen($tokenparse[2]) == 32) {
+            if (count($tokenparse) >= 3 && strlen($tokenparse[2]) === 32) {
                 if ($tokenparse[0] == 'comment') {
                     if (serendipity_deleteComment((int) $res[2], (int) $res[3], 'comments', $tokenparse[2])) {
                         $return_msg = sprintf(COMMENT_DELETED, $res[2])."\n";
@@ -101,7 +101,7 @@ function serendipity_checkCommentTokenModeration(string $uri) : void {
         $tokenparse = explode('_', $res[1]);
         // check that we got a 32 char token
         if (is_array($tokenparse)) {
-            if (strlen($tokenparse[2]) == 32) {
+            if (count($tokenparse) >= 3 && strlen($tokenparse[2]) === 32) {
                 if ($tokenparse[0] == 'comment') {
                     if (serendipity_approveComment((int) $res[2], (int) $res[3], false, false, $tokenparse[2])) {
                         $return_msg = sprintf(COMMENT_APPROVED, $res[2])."\n";
