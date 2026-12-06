@@ -556,7 +556,7 @@ function serendipity_fetchComments(?int $id = null, ?string $limit = null, ?stri
     $addData = array('id' => $id, 'limit' => $limit, 'order' => $order, 'showAll' => $showAll, 'type' => $type, 'where' => $where);
     serendipity_plugin_api::hook_event('fetchcomments', $comments, $addData);
 
-    return $comments;
+    return is_array($comments) ? $comments : [];
 }
 
 /**
@@ -692,7 +692,7 @@ function serendipity_printComments(iterable $comments, int|string $parentid = 0,
             serendipity_plugin_api::hook_event('frontend_display', $comment, $addData);
 
             // re-check hooked $comment['comment'] for escaping or NOT
-            if (isset($comment['dismark']) && $comment['dismark']) {
+            if (is_array($comment) && isset($comment['dismark']) && $comment['dismark']) {
                 $_comment_dismarkup_temp = true;
             }
             // Yes, in plain, non-HTML mode - for the comments 'comment' text - NL2BR (if set) has now run too...
