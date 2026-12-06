@@ -232,14 +232,19 @@ if (isset($serendipity['GET']['adminAction'])
         /* If we are not in preview, we need comment data from our database */
         if ($_id > 0 && !isset($serendipity['POST']['preview'])) {
             $comment = serendipity_db_query("SELECT * FROM {$serendipity['dbPrefix']}comments WHERE id = ". $_id);
-            $codata['id']         = $comment[0]['id'];
-            $codata['name']       = $comment[0]['author'];
-            $codata['email']      = $comment[0]['email'];
-            $codata['url']        = $comment[0]['url'];
-            $codata['replyTo']    = $comment[0]['parent_id'];
-            $codata['comment']    = (($serendipity['allowHtmlComment'] && $serendipity['wysiwyg']) && !str_contains($comment[0]['body'], '</p>'))
-                                        ? nl2br($comment[0]['body'])
-                                        : $comment[0]['body'];
+            if (!is_array($comment) || !isset($comment[0])) {
+                echo '<span class="msg_error"><span class="icon-attention-circled" aria-hidden="true"></span> <strong>' . ERROR . ":</strong> We could not fetch this database table comment data. <strong>Do NOT</strong> submit this form !</span>\n";
+                $codata['replyTo'] = ''; // empty dummy, else _commentform_replyTo build would generate the HTML select list into this hidden field, breaking the markup
+            } else  {
+                $codata['id']         = $comment[0]['id'];
+                $codata['name']       = $comment[0]['author'];
+                $codata['email']      = $comment[0]['email'];
+                $codata['url']        = $comment[0]['url'];
+                $codata['replyTo']    = $comment[0]['parent_id'];
+                $codata['comment']    = (($serendipity['allowHtmlComment'] && $serendipity['wysiwyg']) && !str_contains($comment[0]['body'], '</p>'))
+                                            ? nl2br($comment[0]['body'])
+                                            : $comment[0]['body'];
+            }
 
         /* If we are in preview, we get comment data from our form */
         } elseif (isset($serendipity['POST']['preview'])) {
