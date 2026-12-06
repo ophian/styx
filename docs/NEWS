@@ -63,6 +63,23 @@ Version 5.2.x
        - Intercept empty session IDs so that a hash of an empty string cannot
          be silently accepted as valid.
 
+   - Comments API:
+     * Refactor serendipity_confirmMail(). Better Guard DB fetch usage
+     * Normalize several GLOBALS before use in String-, Escape or URL-Functions
+     * Improve serendipity_checkCommentTokenModeration Missing Length/Index
+       Token Check.
+     * Future Example Fix in serendipity_insertComment() to materialize
+       *traversable* as Array before usage.
+     * Re-check array after plugin hooks
+           serendipity_fetchComments(), serendipity_printComments().
+     * Improve serendipity_commentSubscriptionConfirm() Implicit ... to
+       Explicit return null.
+     * Refactor serendipity_sanitizeEditorHtml() to better guard against false|
+       null returns.
+
+     * comments: Guard comment data edit against database result array failures
+     * comments: Better Guard against a failing SELECT COUNT for paging
+
  * Fix memSnap() to return the difference to the starting init
 
  * default/styx: Improve Image and Title scaling in media preview modals
