@@ -261,6 +261,9 @@ function serendipity_reference_autodiscover(string $loc, string $url, string $au
     $timeout = 30;
     $secured = false;
     $u = parse_url($loc);
+
+    if (!is_array($u)) { return; }
+
     $u['scheme'] ??= '';
 
     if ($u['scheme'] != 'http' && $u['scheme'] != 'https') {
@@ -292,7 +295,7 @@ function serendipity_reference_autodiscover(string $loc, string $url, string $au
         $secured = true;
     }
 
-    $parsed_loc = $u['scheme'] . '://' . $u['host'] . $port . $u['path'];
+    $parsed_loc = $u['scheme'] . '://' . ($u['host'] ?? '') . $port . ($u['path'] ?? '');
     $_parsed_loc = $secured ? $parsed_loc : str_replace('https', 'http', $parsed_loc); // prep fallback to http for serendipity_request_url() only
 
     if (preg_match('@\.(jpe?g|aiff?|gif|png|webp|avifs?|pdf|doc|rtf|wave?|mp2|mp4|mpe?g3|mpe?g4|divx|xvid|bz2|mpe?g|avi|mp3|xl?|ppt|pps|xslt?|xsd|zip|tar|t?gz|swf|rm|ram?|exe|phar|mov|qt|midi?|qcp|emf|wmf|snd|pmg|w?bmp|gcd|mms|ogg|ogm|rv|wmv|wma|jad|3g?|jar)$@i', $u['path'])) {
@@ -310,7 +313,7 @@ function serendipity_reference_autodiscover(string $loc, string $url, string $au
     #echo '<pre>serendipity_reference_autodiscover() '.print_r($serendipity['last_http_request'], true).'</pre>';
 
     if (false === $fContent) {
-        echo '<div>&#8226; ' . sprintf(TRACKBACK_COULD_NOT_CONNECT, $u['host'], $u['port']) .'</div>';
+        echo '<div>&#8226; ' . sprintf(TRACKBACK_COULD_NOT_CONNECT, ($u['host'] ?? ''), $u['port']) .'</div>';
         return;
     }
 
