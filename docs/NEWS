@@ -80,6 +80,16 @@ Version 5.2.x
      * comments: Guard comment data edit against database result array failures
      * comments: Better Guard against a failing SELECT COUNT for paging
 
+   - Trackbacks API:
+     * Guard fetchPingbackData() against serendipity_request_url() false return
+     * Refactor serendipity_send() for Guard & Match target location returns
+     * Better Guard serendipity_reference_autodiscover() parse_url() returns
+     * Guard serendipity_trackback_autodiscover() and getPingbackParam()
+       against false matching.
+     * Guard some add_pingbacks() and serendipity_handle_references() items
+       before use.
+     * Guard trackback_body_strip() on strict_typed method setups
+
  * Fix memSnap() to return the difference to the starting init
 
  * default/styx: Improve Image and Title scaling in media preview modals
