@@ -553,6 +553,13 @@ function fetchPingbackData(iterable &$comment) : void {
     $fContent = serendipity_request_url($url, extra_options: $options);
     #echo '<pre>fetchPingbackData() '.print_r($serendipity['last_http_request'], true).'</pre>';
 
+    if (!is_string($fContent)) {
+        if (isset($serendipity['logger']) && is_object($serendipity['logger'])) {
+            $serendipity['logger']->debug("Request url: $url failed in: " . __FUNCTION__ . ' with response Code: ' . ($serendipity['last_http_request']['responseCode'] ?? 'n/a'));
+        }
+        return;
+    }
+
     // Get a title
     if (preg_match('@<head[^>]*>.*?<title[^>]*>(.*?)</title>.*?</head>@is', $fContent, $matches)) {
         $comment['title'] = html_entity_decode(strip_tags($matches[1]), ENT_COMPAT, LANG_CHARSET);
