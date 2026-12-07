@@ -204,7 +204,9 @@ function serendipity_trackback_autodiscover(string $res, string $loc, string $ur
             }
         }
 
-        $trackURI = trim($matches[2]);
+        if (isset($matches[2])) {
+            $trackURI = trim($matches[2]);
+        }
 
         if (preg_match('@dc:identifier\s*=\s*["\'](https?:[^\'"]+)["\']@i', $res, $test)) {
             if ($loc != $test[1] && $loc2 != $test[1]) {
@@ -526,11 +528,10 @@ function evaluateIdByLocalUrl(string $localUrl) : int {
  */
 function getPingbackParam(string $paramName, string $data) : ?string {
     $pattern = "<methodCall>.*?<methodName>\s*pingback.ping\s*</methodName>.*?<params>.*?<param>\s*((<name>\s*$paramName\s*</name>\s*<value>\s*<string>([^<]*)</string>\s*</value>)|(<value>\s*<string>([^<]*)</string>\s*</value>\s*<name>\s*$paramName\s*</name>))\s*</param>.*?</params>.*?</methodCall>";
-    if (preg_match('@' . $pattern .'@is', $data, $matches)) {
+    if (preg_match('@' . $pattern . '@is', $data, $matches) && isset($matches[3])) {
         return $matches[3];
-    } else {
-        return null;
     }
+    return null;
 }
 
 /**
