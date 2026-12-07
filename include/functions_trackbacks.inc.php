@@ -127,18 +127,30 @@ function serendipity_send(string $loc, string $data, ?string $contenttype = null
     #global $serendipity;
 
     $target = parse_url($loc);
-    if (isset($target['query']) && $target['query'] != '') {
-        $target['query'] = '?' . str_replace('&amp;', '&', $target['query']);
-    } else {
-        $target['query'] = '';
+    if (!is_array($target) || empty($target['scheme']) || empty($target['host'])) {
+        return false;
     }
+    $path = $target['path'] ?? '';
+    $query = (isset($target['query']) && $target['query'] !== '')
+        ? '?' . str_replace('&amp;', '&', $target['query'])
+        : '';
 
-    if ($target['scheme'] == 'https' && empty($target['port'])) {
-       $uri = $target['scheme'] . '://' . $target['host'] . $target['path'] . $target['query'];
-    } elseif (!isset($target['port']) || !is_numeric($target['port'])) {
-       $target['port'] = 80;
-       $uri = $target['scheme'] . '://' . $target['host'] . ':' . $target['port'] . $target['path'] . $target['query'];
+    // Rebuild the URI. The previous form had two branches, one for https with no
+    // port and one for a non-numeric port, so a location carrying an explicit
+    // port matched neither and left $uri undefined: http://host:8080/tb,
+    // https://host:8443/tb and even https://host:443/tb all fell through. It
+    // also forced :80 onto every plain http location. Keep an explicit port,
+    // drop the scheme's default one, and default a missing path to '/'.
+    $uri = $target['scheme'] . '://' . $target['host'];
+    if (!empty($target['port']) && is_numeric($target['port'])) {
+        $port = (int)$target['port'];
+        $isDefaultPort = ($target['scheme'] == 'https' && $port == 443)
+                      || ($target['scheme'] == 'http'  && $port == 80);
+        if (!$isDefaultPort) {
+            $uri .= ':' . $port;
+        }
     }
+    $uri .= (empty($path) ? '/' : $path) . $query;
 
     $options = array('follow_redirects' => true, 'max_redirects' => 5);
     serendipity_plugin_api::hook_event('backend_http_request', $options, 'trackback_send');
