@@ -832,7 +832,7 @@ function serendipity_handle_references(int $id, string $author, string $title, s
     }
 
     serendipity_plugin_api::hook_event('backend_trackbacks', $locations);
-    $locations = is_array($locations) ? array_values($locations) = []; // Reindex the array if necessary in case an item was purged
+    $locations = is_array($locations) ? array_values($locations) : []; // Reindex the array if necessary in case an item was purged
     $j = count($locations);
     $checked_locations = array();
     for ($i = 0; $i < $j; ++$i) {
