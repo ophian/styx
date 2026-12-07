@@ -623,9 +623,11 @@ function trackback_body_strip(string $body) : string {
     $body = html_entity_decode(strip_tags($body), ENT_COMPAT, LANG_CHARSET);
 
     // replace whitespace with single space
-    $body = preg_replace('@\s+@s', ' ', $body);
+    // - strict_types return a string on string methods in any case, like such above,
+    //   while preg_replace() could return null on it. So we need a check and fallback.
+    $stripped = preg_replace('@\s+@s', ' ', $body);
 
-    return $body;
+    return is_string($stripped) ? $stripped : $body;
 }
 
 /**
