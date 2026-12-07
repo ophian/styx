@@ -432,7 +432,7 @@ function add_pingback(int $id, string $postdata) : bool {
         $comment['title']   = 'PingBack';
         $comment['url']     = $remote;
         $comment['comment'] = '';
-        $comment['name']    = $path['host'];
+        $comment['name']    = $path['host'] ?? '';
         fetchPingbackData($comment);
 
         // if no ID parameter was given, try to get one from targetURI
@@ -467,7 +467,7 @@ function add_pingback(int $id, string $postdata) : bool {
         $comment['title']   = 'PingBack';
         $comment['url']     = $sourceURI;
         $comment['comment'] = '';
-        $comment['name']    = $path['host'];
+        $comment['name']    = $path['host'] ?? '';
         fetchPingbackData($comment);
 
         // if no ID parameter was given, try to get one from targetURI
@@ -829,11 +829,13 @@ function serendipity_handle_references(int $id, string $author, string $title, s
         $serendipity['trackback_debug_data'] = $debug; // hook into trackback plugin debugging
     }
 
-    $checked_locations = array();
     serendipity_plugin_api::hook_event('backend_trackbacks', $locations);
-    for ($i = 0, $j = count($locations); $i < $j; ++$i) {
+    $locations = is_array($locations) ? array_values($locations) = []; // Reindex the array if necessary in case an item was purged
+    $j = count($locations);
+    $checked_locations = array();
+    for ($i = 0; $i < $j; ++$i) {
         if ($debug) $serendipity['logger']->debug("$runtype - Checking {$locations[$i]}...");
-        if ($locations[$i][0] == '/') {
+        if (($locations[$i] ?? '') !== '' && $locations[$i][0] == '/') {
             $locations[$i] = 'http' . (!empty($_SERVER['HTTPS']) && strtolower($_SERVER['HTTPS']) != 'off' ? 's' : '') . '://' . $_SERVER['HTTP_HOST'] . $locations[$i];
         }
 
@@ -869,7 +871,7 @@ function serendipity_handle_references(int $id, string $author, string $title, s
         }
 
         if (!isset($serendipity['skip_trackback_check']) || !$serendipity['skip_trackback_check']) {
-            if ($row[0] > 0 && isset($saved_references[empty($locations[$i]) ? $names[$i] : $locations[$i]])) {
+            if (is_array($row) && isset($row[0]) && $row[0] > 0 && isset($saved_references[empty($locations[$i]) ? $names[$i] : $locations[$i]])) {
                 if ($debug) $serendipity['logger']->debug("$runtype - Found references for [$id], skipping rest");
                 continue;
             }
