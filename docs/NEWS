@@ -90,6 +90,13 @@ Version 5.2.x
        before use.
      * Guard trackback_body_strip() on strict_typed method setups
 
+   - Permalinks API:
+     * Refactor serendipity_currentURL() for uncatched method returns
+     * Fix serendipity_makeFilename() possible TypeErrors on unchecked
+       preg_replace() returns.
+     * Guard serendipity_updatePermalink() & serendipity_insertPermalink()
+       against failed link generation.
+
  * Fix memSnap() to return the difference to the starting init
 
  * default/styx: Improve Image and Title scaling in media preview modals
