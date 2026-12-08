@@ -135,7 +135,10 @@ function serendipity_makeFilename(string $str, bool $stripDots = false) : string
         }
 
         // Nuke chars not allowed in our URI
-        $str = preg_replace('#[^' . PAT_FILENAME . ']#i', '', $str);
+        $filtered = preg_replace('#[^' . PAT_FILENAME . ']#i', '', $str);
+        if (is_string($filtered)) {
+            $str = $filtered;
+        }
     }
 
     // Check if dots are allowed
@@ -144,7 +147,10 @@ function serendipity_makeFilename(string $str, bool $stripDots = false) : string
     }
 
     // Remove consecutive separators
-    $str = preg_replace('#'. $to[0] .'{2,}#s', $to[0], $str);
+    $deduped = preg_replace('#' . $to[0] . '{2,}#s', $to[0], $str);
+    if (is_string($deduped)) {
+        $str = $deduped;
+    }
 
     // Remove excess separators
     $str = trim($str, $to[0]);
