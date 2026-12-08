@@ -783,26 +783,47 @@ function serendipity_currentURL(bool $strict = false) : string {
     // articles view. POSTing data to that page only works with mod_rewrite and not the ErrorDocument
     // redirection, so we need to generate the ErrorDocument-URI here.
 
-    $uri = @parse_url($_SERVER['REQUEST_URI']);
+    $rawUri = $_SERVER['REQUEST_URI'] ?? '';
+    $uri = is_string($rawUri) && $rawUri !== '' ? @parse_url($rawUri) : false;
+    if (!is_array($uri)) {
+        $uri = [];
+    }
+
     $qst = '';
-    if (!empty($uri['query'])) {
+    if (!empty($uri['query']) && is_string($uri['query'])) {
         $qst = '&amp;' . str_replace('&', '&amp;', $uri['query']);
     }
-    $uri['path'] = preg_replace('@^' . preg_quote($serendipity['serendipityHTTPPath']) . '@i', ($strict ? '/' : ''), $uri['path']);
-    $uri['path'] = preg_replace('@^(&amp;)?' . preg_quote($serendipity['indexFile']) . '(&amp;)@i', '', $uri['path']);
-    $url = $serendipity['serendipityHTTPPath'] . $serendipity['indexFile'] . '?' . $uri['path'] . $qst;
+
+    $path = is_string($uri['path'] ?? null) ? $uri['path'] : '';
+    $httpPath = (string) ($serendipity['serendipityHTTPPath'] ?? '');
+    $indexFile = (string) ($serendipity['indexFile'] ?? '');
+
+    $replaced = preg_replace('@^' . preg_quote($httpPath, '@') . '@i', ($strict ? '/' : ''), $path);
+    if (is_string($replaced)) {
+        $path = $replaced;
+    }
+
+    $replaced = preg_replace('@^(&amp;)?' . preg_quote($indexFile, '@') . '(&amp;)@i', '', $path);
+    if (is_string($replaced)) {
+        $path = $replaced;
+    }
+
+    $url = $httpPath . $indexFile . '?' . $path . $qst;
     $url = str_replace(
-                array(
-                    $serendipity['indexFile'] . '&amp;',
-                    '"',
-                    "'",
-                    '<',
-                    '>',
-                    '`'
-                ), '', $url); // Kill possible looped repetitions and bad characters which could occur
+        array(
+            $indexFile . '&amp;',
+            '"',
+            "'",
+            '<',
+            '>',
+            '`'
+        ), '', $url); // Kill possible looped repetitions and bad characters which could occur
 
     if ($strict) {
-        $url = preg_replace('@(//+)@', '/', $url);
+        $collapsed = preg_replace('@(//+)@', '/', $url);
+        if (is_string($collapsed)) {
+            $url = $collapsed;
+        }
     }
 
     return $url;
