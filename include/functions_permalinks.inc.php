@@ -414,6 +414,9 @@ function serendipity_updatePermalink(iterable &$data, string  $type = 'entry') :
     global $serendipity;
 
     $link = serendipity_getPermalink($data, $type);
+    if ($link === false) {
+        return false;
+    }
     return(serendipity_db_query(sprintf("UPDATE {$serendipity['dbPrefix']}permalinks
                                             SET permalink = '%s'
                                           WHERE entry_id  = %s
@@ -440,6 +443,9 @@ function serendipity_insertPermalink(iterable &$data, string $type = 'entry') : 
     global $serendipity;
 
     $link = serendipity_getPermalink($data, $type);
+    if ($link === false) {
+        return false;
+    }
 
     switch($type) {
         case 'entry':
