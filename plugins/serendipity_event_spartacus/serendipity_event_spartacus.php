@@ -20,7 +20,7 @@ class serendipity_event_spartacus extends serendipity_event
         $propbag->add('description',   PLUGIN_EVENT_SPARTACUS_DESC);
         $propbag->add('stackable',     false);
         $propbag->add('author',        'Garvin Hicking, Ian Styx');
-        $propbag->add('version',       '3.35');
+        $propbag->add('version',       '3.36');
         $propbag->add('requirements',  array(
             'serendipity' => '5.0',
             'php'         => '8.2'
@@ -227,11 +227,7 @@ class serendipity_event_spartacus extends serendipity_event
                     $propbag->add('type',        'boolean');
                     $propbag->add('name',        PLUGIN_EVENT_SPARTACUS_FTP_USE);
                     $propbag->add('description', PLUGIN_EVENT_SPARTACUS_FTP_USE_DESC);
-                    if (@ini_get('safe_mode')) {
-                        $propbag->add('default', 'true');
-                    } else {
-                        $propbag->add('default', 'false');
-                    }
+                    $propbag->add('default', 'false');
                 }
                 break;
 
