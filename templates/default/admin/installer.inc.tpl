@@ -142,11 +142,6 @@
                     </thead>
                     <tbody>
                         <tr>
-                            <td>register_globals</td>
-                            <td><strong>OFF</strong></td>
-                            <td>{$installerResultDiagnose_SRG}</td>
-                        </tr>
-                        <tr>
                             <td>session.use_trans_sid</td>
                             <td><strong>OFF</strong></td>
                             <td>{$installerResultDiagnose_SSUTS}</td>

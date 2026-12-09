@@ -73,9 +73,7 @@ function serendipity_installerResultDiagnose($result, $s) {
     }
 }
 
-/* If register_globals is enabled and we use the dual GET/POST submission method, we will
-   receive the value of the POST-variable inside the GET-variable, which is of course unwanted.
-   Thus we transfer a new variable GETSTEP via POST and set that to an internal GET value. */
+/* Transfer numeric POST getstep into internal GET step for multi-step flows. */
 if (!empty($serendipity['POST']['getstep']) && is_numeric($serendipity['POST']['getstep'])) {
     $serendipity['GET']['step'] = $serendipity['POST']['getstep'];
 }
@@ -254,12 +252,6 @@ if ((int) $serendipity['GET']['step'] === 0) {
         $data['installerResultDiagnose_IM'] = serendipity_installerResultDiagnose(S9Y_I_SUCCESS, $binary);
     } else {
         $data['installerResultDiagnose_IM'] = serendipity_installerResultDiagnose(S9Y_I_WARNING, NOT_FOUND);
-    }
-
-    if (serendipity_ini_bool(ini_get('register_globals'))) {
-        $data['installerResultDiagnose_SRG'] = serendipity_installerResultDiagnose(S9Y_I_WARNING, 'ON');
-    } else {
-        $data['installerResultDiagnose_SRG'] = serendipity_installerResultDiagnose(S9Y_I_SUCCESS, 'OFF');
     }
 
     if (!serendipity_ini_bool(ini_get('session.use_trans_sid'))) {

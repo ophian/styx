@@ -899,7 +899,7 @@ function serendipity_installFiles(string $serendipity_core = '') : iterable|true
         $old_htaccess = @file_get_contents($serendipity_core . '.htaccess');
         $fp = @fopen($serendipity_core . '.htaccess', 'w');
         if ($fp) {
-            fwrite($fp, 'php_value register_globals off'. "\n" .'php_value session.use_trans_sid 0');
+            fwrite($fp, 'php_value session.use_trans_sid 0');
             fclose($fp);
 
             $safeFP = @fopen($serendipity_core . '.installer_detection_failsafe', 'w');
