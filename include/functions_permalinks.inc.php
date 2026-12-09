@@ -810,7 +810,9 @@ function serendipity_currentURL(bool $strict = false) : string {
 
     $path = is_string($uri['path'] ?? null) ? $uri['path'] : '';
     $httpPath = (string) ($serendipity['serendipityHTTPPath'] ?? '');
-    $indexFile = (string) ($serendipity['indexFile'] ?? '');
+    $indexFile = !empty($serendipity['indexFile']) && is_string($serendipity['indexFile'])
+        ? $serendipity['indexFile']
+        : 'index.php';
 
     $replaced = preg_replace('@^' . preg_quote($httpPath, '@') . '@i', ($strict ? '/' : ''), $path);
     if (is_string($replaced)) {
