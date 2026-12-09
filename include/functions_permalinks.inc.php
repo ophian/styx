@@ -650,6 +650,8 @@ function serendipity_makePermalinkRegex(string $format, string $type = 'entry') 
             return str_replace($categoryKeys, $categoryRegexValues, preg_quote($format));
             break;
     }
+
+    return '';
 }
 
 /**
