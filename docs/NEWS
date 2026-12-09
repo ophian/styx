@@ -96,6 +96,7 @@ Version 5.2.x
        preg_replace() returns.
      * Guard serendipity_updatePermalink() & serendipity_insertPermalink()
        against failed link generation.
+     * Explicit return string on null case in serendipity_makePermalinkRegex()
 
  * Fix memSnap() to return the difference to the starting init
 
