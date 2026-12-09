@@ -151,11 +151,6 @@
                     </thead>
                     <tbody>
                         <tr>
-                            <td>safe_mode</td>
-                            <td><strong>OFF</strong></td>
-                            <td>{$installerResultDiagnose_SSM}</td>
-                        </tr>
-                        <tr>
                             <td>register_globals</td>
                             <td><strong>OFF</strong></td>
                             <td>{$installerResultDiagnose_SRG}</td>
