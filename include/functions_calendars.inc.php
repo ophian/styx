@@ -444,7 +444,7 @@ function persian_date_utf(string $format, ?int $timestamp = null) : string {
  * @author Omid Mottaghi
  */
 function persian_mktime(int|string $hour = '', int|string $min = '', int|string $sec = '', int|string $mon = '', int|string $day = '', int|string $year = '') : int {
-    $j_days_in_month = array(31, 31, 31, 31, 31, 31, 30, 30, 30, 30, 30, 29);
+    $j_days_in_month = array(0, 31, 31, 31, 31, 31, 31, 30, 30, 30, 30, 30, 29);
 
     if ((string) $hour == '') { $hour = persian_date_utf('H'); }
     if ((string) $min  == '') { $min  = persian_date_utf('i'); }
@@ -452,6 +452,13 @@ function persian_mktime(int|string $hour = '', int|string $min = '', int|string 
     if ((string) $day  == '') { $day  = persian_date_utf('j'); }
     if ((string) $mon  == '') { $mon  = persian_date_utf('n'); }
     if ((string) $year == '') { $year = persian_date_utf('Y'); }
+
+    $hour = (int) $hour;
+    $min  = (int) $min;
+    $sec  = (int) $sec;
+    $mon  = (int) $mon;
+    $day  = (int) $day;
+    $year = (int) $year;
 
     /*
        an ugly, beta code snippet to support days <= zero!
@@ -484,7 +491,7 @@ function persian_mktime(int|string $hour = '', int|string $min = '', int|string 
         $mon = abs($mon);
 
         // calculate years and months that shall decrease
-        $years  = floor($mon/12);
+        $years  = (int) floor($mon / 12);
         $months = $mon % 12;
 
         $year -= $years;
@@ -496,7 +503,7 @@ function persian_mktime(int|string $hour = '', int|string $min = '', int|string 
     }
 
     if ($day < 1) {
-        $temp_month = $mon-1;
+        $temp_month = $mon - 1;
         $temp_year  = $year;
         if ($temp_month <= 0) {
             $temp_month = 12;
@@ -509,7 +516,8 @@ function persian_mktime(int|string $hour = '', int|string $min = '', int|string 
         }
         $day += $j_days_in_month[$temp_month];
     }
+
     list($year, $mon, $day) = p2g($year, $mon, $day);
 
-    return mktime((int) $hour, (int) $min, (int) $sec, (int) $mon, (int) $day, (int) $year);
+    return mktime($hour, $min, $sec, $mon, $day, $year);
 }
