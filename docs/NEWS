@@ -113,6 +113,9 @@ Version 5.2.x
      * Guard some used Variables for edge breakage in Installer, CLI or broken
        Configuration.
 
+   - Various Places:
+     * Remove ini_get('safe_mode') checks, since gone with PHP 5.4 looong ago
+
  * Fix memSnap() to return the difference to the starting init
 
  * default/styx: Improve Image and Title scaling in media preview modals
