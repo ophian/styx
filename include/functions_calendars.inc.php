@@ -224,7 +224,7 @@ function persian_strftime_utf(string $format, ?int $timestamp = null) : string {
                     if (date('a',$timestamp) == 'pm') $output_str .= 'بعد از ظهر'; else $output_str .= 'قبل از ظهر';
                     break;
                 case 'R':
-                    $output_str .= strftime('%R', $timestamp);
+                    $output_str .= date('H:i', $timestamp);
                     break;
                 case 'S':
                     $output_str .= date('s', $timestamp);
@@ -256,8 +256,10 @@ function persian_strftime_utf(string $format, ?int $timestamp = null) : string {
                     $output_str .= $jy;
                     break;
                 case 'z':
+                    $output_str .= date('O', $timestamp);
+                    break;
                 case 'Z':
-                    $output_str .= strftime('%z', $timestamp);
+                    $output_str .= date('T', $timestamp);
                     break;
                 case '%':
                     $output_str .= '%';
