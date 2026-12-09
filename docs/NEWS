@@ -115,6 +115,9 @@ Version 5.2.x
 
    - Various Places:
      * Remove ini_get('safe_mode') checks, since gone with PHP 5.4 looong ago
+       - installer: Remove "safe_mode" installer notation
+     * Remove "register_globals" checks, since gone with PHP 5.4 looong ago
+       - installer: Remove "register_globals" installer notation
 
  * Fix memSnap() to return the difference to the starting init
 
