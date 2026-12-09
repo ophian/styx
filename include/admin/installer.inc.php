@@ -256,11 +256,7 @@ if ((int) $serendipity['GET']['step'] === 0) {
         $data['installerResultDiagnose_IM'] = serendipity_installerResultDiagnose(S9Y_I_WARNING, NOT_FOUND);
     }
 
-    if (!serendipity_ini_bool(ini_get('safe_mode'))) {
-        $data['installerResultDiagnose_SSM'] = serendipity_installerResultDiagnose(S9Y_I_SUCCESS, 'OFF');
-    } else {
-        $data['installerResultDiagnose_SSM'] = serendipity_installerResultDiagnose(S9Y_I_WARNING, 'ON');
-    }
+    $data['installerResultDiagnose_SSM'] = serendipity_installerResultDiagnose(S9Y_I_SUCCESS, 'OFF');
 
     if (serendipity_ini_bool(ini_get('register_globals'))) {
         $data['installerResultDiagnose_SRG'] = serendipity_installerResultDiagnose(S9Y_I_WARNING, 'ON');
