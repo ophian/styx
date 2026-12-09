@@ -148,18 +148,13 @@ class Serendipity_Smarty extends Smarty
      */
     private function checkDirectSiblings(iterable $tda) : iterable
     {
+        $list = $tda instanceof \Traversable ? iterator_to_array($tda) : (array) $tda;
         foreach ($tda AS $key => $value) {
-            if (!is_string($key)) {
-               if (isset($tda[$key+1])) {
-                  // Compare $tda[$key] (eq $value) with next $tda[$key+1]
-                  #var_dump($tda[$key+1] === $tda[$key]);
-                  if (isset($tda[$key]) && $tda[$key+1] === $tda[$key]) {
-                      unset($tda[$key+1]); // remove the direct sibling duplicate
-                  }
-               }
-            }
+        if (!is_string($key) && isset($list[$key + 1]) && isset($list[$key]) && $list[$key + 1] === $list[$key]) {
+            unset($list[$key + 1]);
         }
-        return array_values($tda); // set new keys
+
+        return array_values($list); // set new keys
     }
 
     /**
