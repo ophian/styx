@@ -1,12 +1,12 @@
 <?php
-// serendipity_smarty_class.inc.php lm 2024-08-11 Ian Styx
+// serendipity_smarty_class.inc.php lm 2026-12-09 Ian Styx
 
 declare(strict_types=1);
 
 // define secure_dir and trusted_dirs for Serendipity_Smarty_Security_Policy class.
 @define('S9Y_TEMPLATE_FALLBACK',    $serendipity['serendipityPath'] . $serendipity['templatePath'] . 'default');
-@define('S9Y_TEMPLATE_USERDEFAULT', $serendipity['serendipityPath'] . $serendipity['templatePath'] . ($serendipity['template'] ?? 'default'));
-@define('S9Y_TEMPLATE_USERDEFAULT_BACKEND', $serendipity['serendipityPath'] . $serendipity['templatePath'] . ($serendipity['template_backend'] ?? 'default'));
+@define('S9Y_TEMPLATE_USERDEFAULT', $serendipity['serendipityPath'] . $serendipity['templatePath'] . ($serendipity['template'] ?? 'default')); // could be standard theme === 'pure', but better keep the main definition where is
+@define('S9Y_TEMPLATE_USERDEFAULT_BACKEND', $serendipity['serendipityPath'] . $serendipity['templatePath'] . ($serendipity['template_backend'] ?? 'default')); // ... === 'styx', ditto
 @define('S9Y_TEMPLATE_SECUREDIR',   $serendipity['serendipityPath'] . $serendipity['templatePath']);
 
 
@@ -150,8 +150,9 @@ class Serendipity_Smarty extends Smarty
     {
         $list = $tda instanceof \Traversable ? iterator_to_array($tda) : (array) $tda;
         foreach ($tda AS $key => $value) {
-        if (!is_string($key) && isset($list[$key + 1]) && isset($list[$key]) && $list[$key + 1] === $list[$key]) {
-            unset($list[$key + 1]);
+            if (!is_string($key) && isset($list[$key + 1]) && isset($list[$key]) && $list[$key + 1] === $list[$key]) {
+                unset($list[$key + 1]);
+            }
         }
 
         return array_values($list); // set new keys
@@ -195,8 +196,8 @@ class Serendipity_Smarty extends Smarty
             // This is tested without need actually, but it makes the directory setter fallback chain a little more precise
             $template_dirs[] = $serendipity['serendipityPath'] . $serendipity['templatePath'] . $serendipity['template'];
         }
-        $template_dirs[] = $serendipity['serendipityPath'] . $serendipity['templatePath'] . ($serendipity['defaultTemplate'] ?? 'default');
-        $template_dirs[] = $serendipity['serendipityPath'] . $serendipity['templatePath'] . ($serendipity['template_backend'] ?? 'default');
+        $template_dirs[] = $serendipity['serendipityPath'] . $serendipity['templatePath'] . ($serendipity['defaultTemplate'] ?? 'default'); // could be standard theme === 'pure', but better keep the main definition where is
+        $template_dirs[] = $serendipity['serendipityPath'] . $serendipity['templatePath'] . ($serendipity['template_backend'] ?? 'default'); // ... === 'styx', ditto
 
         // Add secure dir to template path, in case engine did have entries
         if (S9Y_TEMPLATE_SECUREDIR != $serendipity['serendipityPath'] . $serendipity['templatePath']) {
