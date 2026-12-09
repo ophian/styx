@@ -104,6 +104,15 @@ Version 5.2.x
        avoid Uninitialized string offsets.
      * Future Fix for PHP 9 strftime() replacement in persian_strftime_utf()
 
+   - RSS API:
+     * Guard and Fix serendipity_printEntries_rss() checkup & type returns
+
+   - Smarty_class API:
+     * Improve checkDirectSiblings(iterable... for traversable example fix
+       simplifying the conditionals.
+     * Guard some used Variables for edge breakage in Installer, CLI or broken
+       Configuration.
+
  * Fix memSnap() to return the difference to the starting init
 
  * default/styx: Improve Image and Title scaling in media preview modals
