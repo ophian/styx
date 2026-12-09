@@ -255,7 +255,7 @@ class Serendipity_Smarty extends Smarty
         $this->debugging = false; // $this->setDebugging(false);
 
         // Smarty will create subdirectories under the compiled templates and cache directories if $use_sub_dirs is set to TRUE, default is FALSE.
-        $this->use_sub_dirs = ini_get('safe_mode') ? false : true; // $this->setUseSubDirs(false); // cache and compile dir only
+        $this->use_sub_dirs = true; // $this->setUseSubDirs(false); // cache and compile dir only
 
         // Smarty should update the cache files automatically if $smarty->compile_check is true.
         $this->compile_check = true; // $this->setCompileCheck(true);
