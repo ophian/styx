@@ -166,11 +166,15 @@ function persian_strftime_utf(string $format, ?int $timestamp = null) : string {
     // calculate string
     $output_str = '';
 
-    for ($i=0; $i<strlen($format); $i++) {
-
+    $len = strlen($format);
+    for ($i = 0; $i < $len; $i++) {
         if ($format[$i] == '%') {
             $i++;
-            switch($format[$i]) {
+            if ($i >= $len) {
+                $output_str .= '%';
+                break;
+            }
+            switch ($format[$i]) {
                 case 'a':
                     $output_str .= $j_week_name[date('D', $timestamp)];
                     break;
@@ -323,8 +327,8 @@ function persian_date_utf(string $format, ?int $timestamp = null) : string {
     // calculate string
     $output_str = '';
 
-    for ($i=0; $i<strlen($format); $i++) {
-
+    $len = strlen($format);
+    for ($i = 0; $i < $len; $i++) {
         if ($format[$i] != '\\') {
             switch($format[$i]) {
                 case 'd':
@@ -425,6 +429,10 @@ function persian_date_utf(string $format, ?int $timestamp = null) : string {
             }
         } else {
             $i++;
+            if ($i >= $len) {
+                $output_str .= '\\';
+                break;
+            }
             $output_str .= $format[$i];
         }
     }
