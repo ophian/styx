@@ -5,8 +5,8 @@ declare(strict_types=1);
 
 // define secure_dir and trusted_dirs for Serendipity_Smarty_Security_Policy class.
 @define('S9Y_TEMPLATE_FALLBACK',    $serendipity['serendipityPath'] . $serendipity['templatePath'] . 'default');
-@define('S9Y_TEMPLATE_USERDEFAULT', $serendipity['serendipityPath'] . $serendipity['templatePath'] . $serendipity['template']);
-@define('S9Y_TEMPLATE_USERDEFAULT_BACKEND', $serendipity['serendipityPath'] . $serendipity['templatePath'] . $serendipity['template_backend']);
+@define('S9Y_TEMPLATE_USERDEFAULT', $serendipity['serendipityPath'] . $serendipity['templatePath'] . ($serendipity['template'] ?? 'default'));
+@define('S9Y_TEMPLATE_USERDEFAULT_BACKEND', $serendipity['serendipityPath'] . $serendipity['templatePath'] . ($serendipity['template_backend'] ?? 'default'));
 @define('S9Y_TEMPLATE_SECUREDIR',   $serendipity['serendipityPath'] . $serendipity['templatePath']);
 
 
@@ -195,8 +195,8 @@ class Serendipity_Smarty extends Smarty
             // This is tested without need actually, but it makes the directory setter fallback chain a little more precise
             $template_dirs[] = $serendipity['serendipityPath'] . $serendipity['templatePath'] . $serendipity['template'];
         }
-        $template_dirs[] = $serendipity['serendipityPath'] . $serendipity['templatePath'] . $serendipity['defaultTemplate'];
-        $template_dirs[] = $serendipity['serendipityPath'] . $serendipity['templatePath'] . $serendipity['template_backend'];
+        $template_dirs[] = $serendipity['serendipityPath'] . $serendipity['templatePath'] . ($serendipity['defaultTemplate'] ?? 'default');
+        $template_dirs[] = $serendipity['serendipityPath'] . $serendipity['templatePath'] . ($serendipity['template_backend'] ?? 'default');
 
         // Add secure dir to template path, in case engine did have entries
         if (S9Y_TEMPLATE_SECUREDIR != $serendipity['serendipityPath'] . $serendipity['templatePath']) {
@@ -277,8 +277,9 @@ class Serendipity_Smarty extends Smarty
         */
         $this->config_overwrite = true; // $this->setConfigOverwrite(true);
 
+        $production = (string) ($serendipity['production'] ?? '');
         // S9y set production == debug extends from s9y version information (alpha|beta|rc) is always debug | USE ===
-        if ($serendipity['production'] === 'debug' || $serendipity['production'] === 'forcecompile' || $serendipity['production'] === 'smartydebug') {
+        if ($production === 'debug' || $production === 'forcecompile' || $production === 'smartydebug') {
             // Setting this TRUE can significant slow down configuration option builds like plugin config options !! while recompiling everything related too !!
             if ($serendipity['production'] === 'forcecompile') {
                 $this->force_compile = true;   // $this->setForceCompile(true); // override compile_check (default:false)
