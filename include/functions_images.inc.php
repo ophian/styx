@@ -2264,8 +2264,8 @@ function serendipity_makeThumbnail(string $file, string $directory = '', int|boo
             // IMAGE HANDLING (JPG, PNG, GIF, etc.)
             } else {
                 $isPDF = false;
-                if (!$force_resize && serendipity_ini_bool(ini_get('safe_mode')) === false) {
-                    $newSize .= '>'; // tell ImageMagick to not enlarge small images. This only works if safe_mode is off (safe_mode turns > in to \>)
+                if (!$force_resize) {
+                    $newSize .= '>'; // tell ImageMagick to not enlarge small images.
                 }
                 // force the first run image geometry exactly to given sizes, if there were rounding differences (@see https://github.com/s9y/Serendipity/commit/94881ba and comments)
                 $bang = empty($serendipity['imagemagick_nobang']) ? '!' : ''; // it seems the Imagick Module can handle bang too..!
