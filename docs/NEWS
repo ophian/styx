@@ -123,6 +123,9 @@ Version 5.2.x
      * Stricter Guard $uri Variables
      * Better read and Guard ..[GET]['action'] requests (in special for search)
 
+   - Spamblock:
+     * Better Guard some used Log Variables for strict_types
+
  * Fix memSnap() to return the difference to the starting init
 
  * default/styx: Improve Image and Title scaling in media preview modals
