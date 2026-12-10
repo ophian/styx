@@ -52,24 +52,25 @@ $data['installerHTTPPath'] = str_replace('//', '/', dirname($_SERVER['PHP_SELF']
  * @param  string   String to return wrapped in special HTML markup
  * @return string   returned String
  */
-function serendipity_installerResultDiagnose($result, $s) {
+function serendipity_installerResultDiagnose(int $result, string $s) : string {
     global $errorCount, $data;
+
     if ($result === S9Y_I_SUCCESS) {
         $data['i_success'] = true; // we do not need data here explicitly, but we keep it for possible future purposes
         return '<span class="msg_success">'. $s .'</span>';
     }
     if ($result === S9Y_I_WARNING) {
         $data['i_warning'] = true;
-        return '<span class="msg_notice">'. $s .'<span class="visuallyhidden"> installerResultDiagnoseNoticeNoDefault [?]</span></span>';
+        return '<span class="msg_notice">'. $s .'<span class="sr-only"> installerResultDiagnoseNoticeNoDefault [?]</span></span>';
     }
     if ($result === S9Y_I_CHMOD) {
         $data['i_warning'] = true;
-        return '<span class="msg_notice">'. $s .'<span class="visuallyhidden"> installerResultDiagnoseCheckChmodFail [?]</span></span>';
+        return '<span class="msg_notice">'. $s .'<span class="sr-only"> installerResultDiagnoseCheckChmodFail [?]</span></span>';
     }
     if ($result === S9Y_I_ERROR) {
         $errorCount++;
         $data['i_error'] = true;
-        return '<span class="msg_error">'. $s .'<span class="visuallyhidden"> installerResultDiagnoseError [!]</span></span>';
+        return '<span class="msg_error">'. $s .'<span class="sr-only"> installerResultDiagnoseError [!]</span></span>';
     }
 }
 
