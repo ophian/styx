@@ -12,15 +12,15 @@ include_once('serendipity_config.inc.php');
 
 include_once(S9Y_INCLUDE_PATH . 'include/plugin_api.inc.php');
 
-$uri = $_SERVER['REQUEST_URI']; // need to define this again here, as index.php (v2.1+) no longer includes this file
+$uri = (string) ($_SERVER['REQUEST_URI'] ?? '');
 $uri_addData = array(
     'startpage' => false,
     'uriargs'   => implode('/', serendipity_getUriArguments($uri, true)),
-    'view'      => $serendipity['view'],
+    'view'      => $serendipity['view'] ?? '',
     'viewtype'  => $serendipity['viewtype'] ?? ''
 );
 
-if ((empty($uri_addData['uriargs']) || trim($uri_addData['uriargs']) == $serendipity['indexFile']) && empty($serendipity['GET']['subpage'])) {
+if ((empty($uri_addData['uriargs']) || trim($uri_addData['uriargs']) == ($serendipity['indexFile'] ?? 'index.php')) && empty($serendipity['GET']['subpage'])) {
     $uri_addData['startpage'] = true;
 }
 
