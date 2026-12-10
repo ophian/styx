@@ -46,8 +46,9 @@ if (empty($serendipity['GET']['searchTerm']) && !empty($serendipity['POST']['sea
 }
 */
 
-// mute possible uninitialized GET action item to fallback to default
-switch (@$serendipity['GET']['action']) {
+$action = (string) ($serendipity['GET']['action'] ?? '');
+
+switch ($action) {
     // User wants to read the diary
     case 'read':
         if (isset($serendipity['GET']['id'])) {
@@ -70,7 +71,7 @@ switch (@$serendipity['GET']['action']) {
         } else {
             $range = $serendipity['range'] ?? null;
             // reset summaryFetchLimit on year month ie. '/archives/2018/07.html' cases
-            if (isset($serendipity['summaryFetchLimit']) && !serendipity_contains('summary', $serendipity['uriArguments'])) {
+            if (isset($serendipity['summaryFetchLimit']) && !serendipity_contains('summary', $serendipity['uriArguments'] ?? [])) {
                 $serendipity['summaryFetchLimit'] = null;
             }
             $fetchLimit = $serendipity['summaryFetchLimit'] ?? $serendipity['fetchLimit'];
@@ -80,8 +81,9 @@ switch (@$serendipity['GET']['action']) {
 
     // User searches
     case 'search':
-        $r = serendipity_searchEntries($serendipity['GET']['searchTerm']);
-        if (strlen($serendipity['GET']['searchTerm']) <= 3) {
+        $searchTerm = (string) ($serendipity['GET']['searchTerm'] ?? '');
+        $r = serendipity_searchEntries($searchTerm);
+        if (strlen($searchTerm) <= 3) {
             $is_search_empty = true;
             $serendipity['smarty']->assign(
                 array(
@@ -92,7 +94,7 @@ switch (@$serendipity['GET']['action']) {
             break;
         }
 
-        if (is_string($r) && $r !== true) {
+        if (is_string($r)) {
             $is_search_empty = true;
             $serendipity['smarty']->assign(
                 array(
@@ -101,11 +103,11 @@ switch (@$serendipity['GET']['action']) {
                 )
             );
             break;
-        } elseif ($r === true) {
+        } elseif ($r === true || !is_array($r) || count($r) === 0) {
             $is_search_empty = true;
             $serendipity['smarty']->assign(
                 array(
-                    'content_message'        => sprintf(NO_ENTRIES_BLAHBLAH, '<span class="searchterm">' . $serendipity['GET']['searchTerm'] . '</span>'),
+                    'content_message'        => sprintf(NO_ENTRIES_BLAHBLAH, '<span class="searchterm">' . $searchTerm . '</span>'),
                     'searchresult_noEntries' => true
                 )
             );
@@ -114,7 +116,7 @@ switch (@$serendipity['GET']['action']) {
 
         $serendipity['smarty']->assign(
             array(
-                'content_message'        => sprintf(YOUR_SEARCH_RETURNED_BLAHBLAH, '<span class="searchterm">' . $serendipity['GET']['searchTerm'] . '</span>', '<span class="searchresults">' . serendipity_getTotalEntries() . '</span>'),
+                'content_message'        => sprintf(YOUR_SEARCH_RETURNED_BLAHBLAH, '<span class="searchterm">' . $searchTerm . '</span>', '<span class="searchresults">' . serendipity_getTotalEntries() . '</span>'),
                 'searchresult_results'   => true,
                 'searchresult_fullentry' => $serendipity['GET']['fullentry'] ?? ''
             )
