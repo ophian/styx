@@ -806,6 +806,12 @@ $tasks = array(
                     'title'     => 'Removal of old dead files for Styx 5',
                     'desc'      => 'The following old dead files will be removed from your system.<pre>' . implode(', ', $dead_files_520) . '</pre>'),
 
+            array(  'version'   => '5.2.0',
+                    'type'      => 'IMPORTANT_UPDATE_NOTICE',
+                    'title'     => '<b>ADMINISTRATION_NOTICE</b> Due to the change of the JS Backend Refactoring you may already have noticed that ...',
+                    'desc'      => 'since the BETA/RC release cycle some essential securing parts for KNOWN/KEPT Logins and based access had to get RENEWED/REBUILD, while the underlying COOKIE module changed. This also hits Upgraders that jump straight away to the full 5.2.0 release.
+                    <p>Please make sure you at least once renew your kept Login data to ensure based access alike "Maintenance Mode" and others is fully working on next access.</p>'),
+
 );
 // TODO: Do something meaningful with 'type', since having key type and the bold title (type) is redundant!
 
