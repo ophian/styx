@@ -1,6 +1,8 @@
 Version 5.2.x
  ------------------------------------------------------------------------
 
+ * Fix a backend plugin API load condition since still being required by themes
+
  * Run Statical API Audit on parameter & return types for consistency, access
    robustness, type normalization and validation:
 
