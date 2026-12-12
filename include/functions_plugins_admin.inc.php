@@ -445,9 +445,9 @@ function serendipity_plugin_config(object &$plugin, object|iterable &$bag, strin
                 if ($cbag->get('type') == 'html') {
                     $data['ctype'] = 'html'; // YES! DO it again, since the 'html' ctype case is overridden by 'text' case when a plugin config has both, 'html' and 'text' fields
                     $htmlnugget[] = $elcount;
-                    #if (!function_exists('serendipity_emit_htmlarea_code')) { // added by ba8e0e346c137e7677260bf394b57a6a9b7580d8 but it does not say why ... I think this is obsolete now
-                    #    @include_once dirname(__FILE__) . '/functions_entries_admin.inc.php';
-                    #}
+                    if (!function_exists('serendipity_emit_htmlarea_code')) { // added by ba8e0e346c137e7677260bf394b57a6a9b7580d8 IT IS REQUIRED when themes use it in their config.inc (eg PSG)
+                        @include_once dirname(__FILE__) . '/functions_entries_admin.inc.php';
+                    }
                     // use SpawnMulti false per default (for multi nugget textareas, eg linklist sidebar plugin) - but where do we use jsname though?
                     serendipity_emit_htmlarea_code("nuggets{$elcount}", "nuggets{$elcount}"); // item, jsname ??? TODO: Check this all, if wrong or legacy... mix
                     if ($spawnNuggets && isset($serendipity['wysiwyg']) && $serendipity['wysiwyg'] && count($htmlnugget) > 0) {
