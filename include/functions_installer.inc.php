@@ -824,6 +824,9 @@ function serendipity_checkInstallation() : ?iterable {
         // We don't want that our SQLite db file can be guessed from other applications on a server
         // and have access to ours. So we randomize the SQLite dbname.
         $_POST['sqlitedbName'] = $_POST['dbName'] . '_' . hash('xxh128', (string) time());
+        $is_SQLite = true;
+    } else {
+        $is_SQLite = false;
     }
 
     if (empty($_POST['dbPrefix']) && empty($serendipity['dbPrefix'])) {
@@ -843,8 +846,10 @@ function serendipity_checkInstallation() : ?iterable {
 
     // Avoid creating databases checkups on possible configuration failures and reloads.
     // If _db_probe() returns successful, the database is ready and open to write into.
-    if (empty($errs) && defined('S9Y_DB_INCLUDED') && S9Y_DB_INCLUDED === true) {
-        serendipity_db_probe($_POST, $errs);
+    if (defined('S9Y_DB_INCLUDED') && S9Y_DB_INCLUDED === true) {
+        if (!$is_SQLite || empty($errs)) {
+            serendipity_db_probe($_POST, $errs);
+        }
     }
 
     return (count($errs) > 0 ? $errs : null);
