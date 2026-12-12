@@ -1,6 +1,9 @@
 Version 5.2.x
  ------------------------------------------------------------------------
 
+ * entries: Improve/Fix RTEditor Gatekeepers magicline cleanup helper on save
+   for spaces.
+
  * Fix a backend plugin API load condition since still being required by themes
 
  * Run Statical API Audit on parameter & return types for consistency, access
