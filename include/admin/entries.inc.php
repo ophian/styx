@@ -57,16 +57,16 @@ function serendipity_cleanup_magic_line_html(?string $html) : ?string {
 
     // remove only the class token, preserving other tokens and the div itself
     $html = preg_replace_callback(
-        '#<div\b([^>]*)\bclass\s*=\s*(?:"([^"]*)"|\'([^\']*)\'|([^>\s]*))([^>]*)>#is',
+        '#<div\b([^<>]*?)\bclass\s*=\s*(?:"([^"]*)"|\'([^\']*)\'|([^>\s]*))([^<>]*)>#is',
         function ($m) {
             $before = $m[1] ?? '';
             $classVal = $m[2] ?? ($m[3] ?? ($m[4] ?? ''));
             $after = $m[5] ?? '';
 
             $tokens = preg_split('/\s+/', trim($classVal));
-            $tokens = array_filter($tokens, function ($t) {
+            $tokens = array_values(array_filter($tokens, function ($t) {
                 return $t !== '' && mb_strtolower($t) !== 'magic-line-highlight';
-            });
+            }));
 
             if (count($tokens) > 0) {
                 $newClass = ' class="' . htmlspecialchars(implode(' ', $tokens), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '"';
@@ -74,14 +74,16 @@ function serendipity_cleanup_magic_line_html(?string $html) : ?string {
                 $newClass = '';
             }
 
-            return '<div' . $before . $newClass . $after . '>';
+            // If a ‘class’ attribute has been removed and there is a space before ‘>’, remove it
+            $before = preg_replace('/[ \t]+$/', '', $before);
+
+            $combined = $before . $newClass . $after;
+            $combined = preg_replace('/[ \t]{2,}/', ' ', $combined); // cleanup multiple spaces
+
+            return '<div' . $combined . '>';
         },
         $html
     );
-
-    // defensive cleanup for odd cases
-    $html = preg_replace('#\s+class\s*=\s*(?:"\s*"|\'\s*\')#i', '', $html);
-    $html = preg_replace('#\s+class(?=[\s>])#i', '', $html);
 
     return $html;
 }
