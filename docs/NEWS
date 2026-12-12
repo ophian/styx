@@ -4,8 +4,8 @@ Version 5.2.x
  * Fix MYSQLi for wrong used SQLSTATE return code and improve catching errors
    on install.
 
- * installer API: Avoid creating empty databases (in special SQLite db files)
-   on error during install.
+ * installer API: Avoid creating empty SQLite database files on error during
+   install.
    - Handle an issue of installation failure if the Imagick module is installed
      but fails. Give instructions to the user so they can continue.
 
