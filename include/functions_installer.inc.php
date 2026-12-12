@@ -841,8 +841,9 @@ function serendipity_checkInstallation() : ?iterable {
     // For shared installations, probe the file on include path
     include_once(S9Y_INCLUDE_PATH . 'include/db/db.inc.php');
 
-    // possible failure
-    if (defined('S9Y_DB_INCLUDED') && S9Y_DB_INCLUDED === true) {
+    // Avoid creating databases checkups on possible configuration failures and reloads.
+    // If _db_probe() returns successful, the database is ready and open to write into.
+    if (empty($errs) && defined('S9Y_DB_INCLUDED') && S9Y_DB_INCLUDED === true) {
         serendipity_db_probe($_POST, $errs);
     }
 
