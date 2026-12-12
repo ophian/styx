@@ -369,22 +369,31 @@ function serendipity_db_probe(iterable $hash, iterable &$errs) : bool {
         return false;
     }
 
-    $serendipity['dbConn'] = @pg_connect(
-                               sprintf(
-                                 '%sdbname=%s user=%s password=%s',
+    $quote = static function (?string $v): string {
+        $s = (string) ($v ?? '');
+        return "'" . str_replace(['\\', "'"], ['\\\\', "\\'"], $s) . "'";
+    };
 
-                                 strlen($hash['dbHost']) ? ('host=' . $hash['dbHost'] . ' ') : '',
-                                 $hash['dbName'],
-                                 $hash['dbUser'],
-                                 $hash['dbPass']
-                               )
-                             );
+    $parts = [];
+    if (!empty($hash['dbHost'])) {
+        $parts[] = 'host=' . $quote((string) $hash['dbHost']);
+    }
+    $parts[] = 'dbname=' . $quote((string) ($hash['dbName'] ?? ''));
+    $parts[] = 'user=' . $quote((string) ($hash['dbUser'] ?? ''));
+    $parts[] = 'password=' . $quote((string) ($hash['dbPass'] ?? ''));
 
-    if (!$serendipity['dbConn']) {
+    $conn = @pg_connect(implode(' ', $parts));
+
+    if ($conn === false || !$conn) {
         $errs[] = 'Could not connect to database; check your settings.';
+        $pgErr = @pg_last_error();
+        if (is_string($pgErr) && $pgErr !== '') {
+            $errs[] = 'The PostgreSQL error was: ' . htmlspecialchars(trim($pgErr));
+        }
         return false;
     }
 
+    $serendipity['dbConn'] = $conn;
     return true;
 }
 
