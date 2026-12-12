@@ -128,6 +128,9 @@ Version 5.2.x
    - Spamblock:
      * Better Guard some used Log Variables for strict_types
 
+   - Entries_admin API:
+     * Guard a non-set serendipity_printEntryForm() used $_SESSION var
+
  * Fix memSnap() to return the difference to the starting init
 
  * default/styx: Improve Image and Title scaling in media preview modals
