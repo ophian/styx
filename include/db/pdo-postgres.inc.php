@@ -371,31 +371,36 @@ function serendipity_db_schema_import(string $query) : string|bool|iterable {
 function serendipity_db_probe(iterable $hash, iterable &$errs) : bool {
     global $serendipity;
 
-    if (!in_array('pgsql', PDO::getAvailableDrivers())) {
-        $errs[] = 'PDO_PGSQL driver not avialable';
+    if (!in_array('pgsql', PDO::getAvailableDrivers(), true)) {
+        $errs[] = 'PDO_PGSQL driver not available';
         return false;
     }
 
+    $dsnParts = [];
+    if (!empty($hash['dbHost'])) {
+        $dsnParts[] = 'host=' . $hash['dbHost'];
+    }
+    if (!empty($hash['dbName'])) {
+        $dsnParts[] = 'dbname=' . $hash['dbName'];
+    }
+
     try {
-        $serendipity['dbConn'] = new PDO(
-                                   sprintf(
-                                     'pgsql:%sdbname=%s',
-                                     strlen($hash['dbHost']) ? ('host=' . $hash['dbHost'] . ';') : '',
-                                     $hash['dbName']
-                                   ),
-                                   $hash['dbUser'],
-                                   $hash['dbPass']
-                                 );
+        $pdo = new PDO(
+            'pgsql:' . implode(';', $dsnParts),
+            $hash['dbUser'] ?? null,
+            $hash['dbPass'] ?? null
+        );
     } catch (\PDOException $e) {
         $errs[] = 'Could not connect to database; check your settings.';
         return false;
     }
 
-    if (!$serendipity['dbConn']) {
+    if (!$pdo instanceof PDO) {
         $errs[] = 'Could not connect to database; check your settings.';
         return false;
     }
 
+    $serendipity['dbConn'] = $pdo;
     return true;
 }
 
