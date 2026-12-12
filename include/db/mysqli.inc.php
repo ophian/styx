@@ -659,17 +659,34 @@ function serendipity_db_probe(iterable $hash, iterable &$errs) : bool {
         try { $c = $function($connparts[0], $hash['dbUser'], $hash['dbPass']); } catch (\Throwable $t) { $errs[] = "MYSQLI_SQL_EXCEPTION: " . $t->getMessage() . "\n"; }
     }
 
-    if ((!isset($c) && isset($t)) || $c->sqlstate === "00000") {
+    $hasValidConn = ($c instanceof mysqli);
+    // SQLSTATE returns a string containing the SQLSTATE error code for the last error. The error code consists of five characters. '00000' means no error.
+    // Just for the note: $c->sqlstate === mysqli_sqlstate($c)
+    $sqlstateOk   = $hasValidConn && ($c->sqlstate === '00000');
+
+    if ((!$hasValidConn && isset($t)) || !$sqlstateOk) {
         $errs[] = 'Could not connect to database; check your settings.';
-        $errs[] = 'The mySQL error was: ' . htmlspecialchars(mysqli_connect_error() ?? $c->sqlstate) .'. Does it exist?';
+        $connectErr = @mysqli_connect_error();
+        $mc_err = (is_string($connectErr) && $connectErr !== '')
+            ? $connectErr
+            : ($hasValidConn && is_string($c->sqlstate) && $c->sqlstate !== '' ? $c->sqlstate : 'unknown');
+        $errs[] = 'The mySQL error was: ' . htmlspecialchars($mc_err) . '. Does it exist?';
         return false;
     }
 
     $serendipity['dbConn'] = $c;
 
-    if (!@mysqli_select_db($c, $hash['dbName'])) {
+    try {
+        $selected = @mysqli_select_db($c, $hash['dbName']);
+    } catch (\Throwable $t) {
         $errs[] = 'The database you specified does not exist.';
-        $errs[] = 'The mySQL error was: ' . htmlspecialchars(mysqli_error($c));
+        $errs[] = 'The mySQL error was: ' . htmlspecialchars(mysqli_error($c) ?: $t->getMessage());
+        return false;
+    }
+
+    if (!$selected) {
+        $errs[] = 'The database you specified does not exist.';
+        $errs[] = 'The mySQL error was: ' . htmlspecialchars(mysqli_error($c) ?: 'unknown');
         return false;
     }
 
