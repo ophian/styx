@@ -1,6 +1,9 @@
 Version 5.2.x
  ------------------------------------------------------------------------
 
+ * PostgreSQL: Improve serendipity_db_probe() for &$errs reporting and installer
+   - pdo-postgres: Ditto and typo fix
+
  * Fix MYSQLi for wrong used SQLSTATE return code and improve catching errors
    on install.
 
