@@ -811,6 +811,7 @@ function serendipity_checkInstallation() : ?iterable {
         // Check Imagick extension module
         if (!extension_loaded('imagick') || !class_exists("Imagick")) {
             $mod = sprintf(CANT_EXECUTE_EXTENSION, 'imagick');
+            $mod .= '<br>»»» To continue this install, please disable/untick your ImageMagick configuration set particulary to use the default GD library. You may enable/switch to ImageMagick (binary) usage later on when having installed or when you have fixed the Imagick module issue mentioned.';
         }
         if (!empty($cli) && !empty($mod)) {
             $errs[] = $cli;
