@@ -235,17 +235,17 @@ function serendipity_db_get_unixTimestamp(string $field = '', bool $cts = false)
 }
 
 /**
-+ * Apply the explicitly supported SQLite connection options.
-+ *
-+ * This deliberately accepts values, not SQL statements. That prevents this
-+ * configuration hook from becoming a general-purpose SQL execution mechanism.
-+ *
-+ * Supported options:
-+ *   - busy_timeout: 0..60000 milliseconds
-+ *   - mmap_size: 0..268435456 bytes
-+ *   - journal_mode: WAL or DELETE
-+ *
-+ * @access private
+ * Apply the explicitly supported SQLite connection options.
+ *
+ * This deliberately accepts values, not SQL statements. That prevents this
+ * configuration hook from becoming a general-purpose SQL execution mechanism.
+ *
+ * Supported options:
+ *   - busy_timeout: 0..60000 milliseconds
+ *   - mmap_size: 0..268435456 bytes
+ *   - journal_mode: WAL or DELETE
+ *
+ * @access private
 + */
 function serendipity_db_apply_sqlite_options() : void {
     global $serendipity;
