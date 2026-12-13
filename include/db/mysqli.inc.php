@@ -659,7 +659,7 @@ function serendipity_db_probe(iterable $hash, iterable &$errs) : bool {
         try { $c = $function($connparts[0], $hash['dbUser'], $hash['dbPass']); } catch (\Throwable $t) { $errs[] = "MYSQLI_SQL_EXCEPTION: " . $t->getMessage() . "\n"; }
     }
 
-    $hasValidConn = ($c instanceof mysqli);
+    $hasValidConn = (isset($c) && $c instanceof mysqli);
     // SQLSTATE returns a string containing the SQLSTATE error code for the last error. The error code consists of five characters. '00000' means no error.
     // Just for the note: $c->sqlstate === mysqli_sqlstate($c)
     $sqlstateOk   = $hasValidConn && ($c->sqlstate === '00000');
