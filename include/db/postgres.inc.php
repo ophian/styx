@@ -369,26 +369,22 @@ function serendipity_db_probe(iterable $hash, iterable &$errs) : bool {
         return false;
     }
 
-    $quote = static function (?string $v): string {
-        $s = (string) ($v ?? '');
-        return "'" . str_replace(['\\', "'"], ['\\\\', "\\'"], $s) . "'";
-    };
-
     $parts = [];
     if (!empty($hash['dbHost'])) {
-        $parts[] = 'host=' . $quote((string) $hash['dbHost']);
+        $parts[] = 'host=' . $hash['dbHost'];
     }
-    $parts[] = 'dbname=' . $quote((string) ($hash['dbName'] ?? ''));
-    $parts[] = 'user=' . $quote((string) ($hash['dbUser'] ?? ''));
-    $parts[] = 'password=' . $quote((string) ($hash['dbPass'] ?? ''));
+    $parts[] = 'dbname=' . $hash['dbName'] ?? '';
+    $parts[] = 'user=' . $hash['dbUser'] ?? '';
+    $parts[] = 'password=' . $hash['dbPass'] ?? '';
 
     $conn = @pg_connect(implode(' ', $parts));
 
     if ($conn === false || !$conn) {
         $errs[] = 'Could not connect to database; check your settings.';
-        $pgErr = @pg_last_error();
-        if (is_string($pgErr) && $pgErr !== '') {
-            $errs[] = 'The PostgreSQL error was: ' . htmlspecialchars(trim($pgErr));
+        try {
+            @pg_last_error(); // catch this to not halt, but show the message
+        } catch(\Throwable $t) {
+            $errs[] = 'The PostgreSQL error was: ' . htmlspecialchars(trim($t->getMessage()));
         }
         return false;
     }
