@@ -1,4 +1,4 @@
-Version 5.2.x
+Version 5.2.0 (December 13th, 2026)
  ------------------------------------------------------------------------
 
  * PostgreSQL: Improve serendipity_db_probe() for &$errs reporting and installer
