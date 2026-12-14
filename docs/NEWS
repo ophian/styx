@@ -122,7 +122,7 @@ Version 5.2.0 (December 13th, 2026)
      * Explicit return string on null case in serendipity_makePermalinkRegex()
 
    - Calendars API:
-     * Fix persian_mktime() – Off-by-One-Index and strict type to int for p2g()
+     * Fix persian_mktime() - Off-by-One-Index and strict type to int for p2g()
      * Precise persian_strftime_utf() & persian_date_utf() bounds $i++ check to
        avoid Uninitialized string offsets.
      * Future Fix for PHP 9 strftime() replacement in persian_strftime_utf()
