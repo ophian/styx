@@ -246,7 +246,7 @@ function serendipity_db_get_unixTimestamp(string $field = '', bool $cts = false)
  *   - journal_mode: WAL or DELETE
  *
  * @access private
-+ */
+ */
 function serendipity_db_apply_sqlite_options() : void {
     global $serendipity;
 
