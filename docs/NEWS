@@ -1,7 +1,8 @@
 Version 5.x DEV
  ------------------------------------------------------------------------
 
-
+ * [dark-mode]: Improve entry hooked plugin header design to make it easier to
+   distinguish between the embedded fieldsets.
 
 
 
