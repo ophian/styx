@@ -212,15 +212,15 @@
 {/if}
 <div id="pluginlist_tabs" class="tabs">
     <section id="pluginlist_event" class="panel">
-        <h3> <span class="atomium">⚛</span> {$CONST.EVENT_PLUGINS} {if $CONST.EVENT_PLUGINS|count_characters:true < 18}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{/if} </h3>
-        <a class="button_link state_install" href="?serendipity[adminModule]=plugins&amp;serendipity[adminAction]=addnew&amp;serendipity[type]=event" title="{$CONST.CLICK_HERE_TO_INSTALL_PLUGIN|sprintf:$CONST.EVENT_PLUGIN}"><span class="atomium">⚛</span> {$CONST.INSTALL_NEW_EVENT_PLUGIN}</a>
+        <h3><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-activity" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M6 2a.5.5 0 0 1 .47.33L10 12.036l1.53-4.208A.5.5 0 0 1 12 7.5h3.5a.5.5 0 0 1 0 1h-3.15l-1.88 5.17a.5.5 0 0 1-.94 0L6 3.964 4.47 8.171A.5.5 0 0 1 4 8.5H.5a.5.5 0 0 1 0-1h3.15l1.88-5.17A.5.5 0 0 1 6 2"/></svg> {$CONST.EVENT_PLUGINS} {if $CONST.EVENT_PLUGINS|count_characters:true < 18}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{/if} </h3>
+        <a class="button_link state_install" href="?serendipity[adminModule]=plugins&amp;serendipity[adminAction]=addnew&amp;serendipity[type]=event" title="{$CONST.CLICK_HERE_TO_INSTALL_PLUGIN|sprintf:$CONST.EVENT_PLUGIN}"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-activity" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M6 2a.5.5 0 0 1 .47.33L10 12.036l1.53-4.208A.5.5 0 0 1 12 7.5h3.5a.5.5 0 0 1 0 1h-3.15l-1.88 5.17a.5.5 0 0 1-.94 0L6 3.964 4.47 8.171A.5.5 0 0 1 4 8.5H.5a.5.5 0 0 1 0-1h3.15l1.88-5.17A.5.5 0 0 1 6 2"/></svg> {$CONST.INSTALL_NEW_EVENT_PLUGIN}</a>
         {$backend_plugins_event_header}
         {$event_plugins}
     </section>
 
     <section id="pluginlist_sidebar" class="panel">
-        <h3> <span class="sidebar_icon">🎫</span> {$CONST.SIDEBAR_PLUGINS}</h3>
-        <a class="button_link state_install" href="?serendipity[adminModule]=plugins&amp;serendipity[adminAction]=addnew" title="{$CONST.CLICK_HERE_TO_INSTALL_PLUGIN|sprintf:$CONST.SIDEBAR_PLUGIN}"><span class="sidebar_icon">🎫</span> {$CONST.INSTALL_NEW_SIDEBAR_PLUGIN}</a>
+        <h3><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-layout-sidebar" viewBox="0 0 16 16"><path d="M0 3a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2zm5-1v12h9a1 1 0 0 0 1-1V3a1 1 0 0 0-1-1zM4 2H2a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h2z"/></svg> {$CONST.SIDEBAR_PLUGINS}</h3>
+        <a class="button_link state_install" href="?serendipity[adminModule]=plugins&amp;serendipity[adminAction]=addnew" title="{$CONST.CLICK_HERE_TO_INSTALL_PLUGIN|sprintf:$CONST.SIDEBAR_PLUGIN}"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-layout-sidebar" viewBox="0 0 16 16"><path d="M0 3a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2zm5-1v12h9a1 1 0 0 0 1-1V3a1 1 0 0 0-1-1zM4 2H2a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h2z"/></svg> {$CONST.INSTALL_NEW_SIDEBAR_PLUGIN}</a>
         {$backend_plugins_sidebar_header}
         {$sidebar_plugins}
     </section>
