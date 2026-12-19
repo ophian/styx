@@ -4667,7 +4667,7 @@ img.smp-img {
 
 .smp-title {
   line-height: initial;
-  color: #F3F3F3;
+  color: light-dark(#333b3c, #efefec);
   word-wrap: break-word;
   margin-top: 1em; }
 
