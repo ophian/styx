@@ -3804,7 +3804,7 @@ label .perm_name,
     margin: 1.5em 0 0;
 }
 
-.pluginmanager  .pluginmanager_grablet {
+.pluginmanager .pluginmanager_grablet {
     cursor: move;
     display: -webkit-box;
     display: block;
@@ -4304,9 +4304,9 @@ input#select_page {
 .smp-container h2 {
   color: #f0f8ff; }
   .dialog.confirm.smp-container .content {
-  max-width: 54em;
-  margin: auto;
-  color: #6cb6ff; }
+    max-width: 54em;
+    margin: auto;
+    color: #6cb6ff; }
 
 .smp-dialog {
   background: #1c2128cc;
