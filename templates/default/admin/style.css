@@ -407,9 +407,6 @@ progress {
 #fileListing .plainList {
     font-size: smaller;
 }
-.atomium {
-    font-size: 1.125em;
-}
 
 /* bootstrap icons 1.4.1 */
 svg.bi {
@@ -2184,6 +2181,11 @@ ul.edit_actions li > .user_level {
 
 .ac_results {
     z-index: 2000;
+}
+
+#pluginlist_tabs li > button, #pluginlist_tabs .button_link.state_install {
+    font-size: 14px;
+    font-size: .875rem;
 }
 
 .comments_pane .pagination h3,
