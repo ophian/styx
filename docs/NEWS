@@ -1,6 +1,9 @@
 Version 5.x DEV
  ------------------------------------------------------------------------
 
+ * Add rarely used missing deSelect() helper method for group/user multiselect
+   fields to the refactored serendipity_styx.js file.
+
  * default/styx:
    - Re-style mark and selection default colors for light vs dark modes
    - Re-style "state_cancel" link De-selector buttons for non [dark-mode] setup
