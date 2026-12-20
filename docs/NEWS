@@ -1,6 +1,12 @@
 Version 5.x DEV
  ------------------------------------------------------------------------
 
+ * default/styx:
+   - Re-style mark and selection default colors for light vs dark modes
+   - Re-style "state_cancel" link De-selector buttons for non [dark-mode] setup
+   - Fix Modal Image preview title .smp-title for [forced light] vs [dark mode]
+   - Re-style for changed (event/sidebar) Plugin icons
+
  * Backend:
    - Change Icons of event and sidebar plugins tabs and their install button
 
