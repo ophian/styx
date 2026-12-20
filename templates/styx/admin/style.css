@@ -70,7 +70,7 @@ hr {
 }
 
 mark {
-    background: #ff0;
+    background: light-dark(#98fb98, #ff0);
     color: #000;
 }
 
@@ -250,8 +250,8 @@ body.dragging {
 
 /* These selection declarations have to be separate. */
 ::selection {
-    background: #ccdde7;
-    color: #444;
+    background: light-dark(#007aff, #ccdde7);
+    color: light-dark(#fff, #444);
     text-shadow: none;
 }
 
