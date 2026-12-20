@@ -2790,6 +2790,19 @@ window.StyxProgress = new StyxProgressWidget();
         // --- Selection & Checkbox Helpers ---
 
         /**
+         * Un-select options in a multiple select field.
+         * @param {string} id
+         */
+        deSelect(id) {
+            const selectEl = document.getElementById(id);
+            if (!selectEl || !selectEl.options) return;
+
+            for (let i = 0; i < selectEl.options.length; i += 1) {
+                selectEl.options[i].selected = false;
+            }
+        },
+
+        /**
          * Inverts the checked state of all batch selection checkboxes (.multicheck).
          * Syncs UI highlighting and fires change events for dependent UI counters.
          */
