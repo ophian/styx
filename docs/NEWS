@@ -1,6 +1,9 @@
 Version 5.x DEV
  ------------------------------------------------------------------------
 
+ * Backend:
+   - Change Icons of event and sidebar plugins tabs and their install button
+
  * [dark-mode]: Improve entry hooked plugin header design to make it easier to
    distinguish between the embedded fieldsets.
 
