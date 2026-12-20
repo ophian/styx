@@ -1,6 +1,9 @@
 Version 5.x DEV
  ------------------------------------------------------------------------
 
+ * Upgrade global /b5/ assets to new 5.3 Series Bootstrap v5.3.9 revision
+        https://github.com/twbs/bootstrap/releases/tag/v5.3.9
+
  * Add rarely used missing deSelect() helper method for group/user multiselect
    fields to the refactored serendipity_styx.js file.
 
