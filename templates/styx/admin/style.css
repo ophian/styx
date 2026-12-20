@@ -868,8 +868,8 @@ button[type="submit"] {
     border-color: #468847 #2f5c30 #182f18;
 }
 
-.state_cancel,
-.state_cancel:visited,
+:not(.buttonless_link).state_cancel,
+:not(.buttonless_link).state_cancel:visited,
 input[type="reset"],
 input[type="submit"].state_cancel,
 input[type="submit"].state_cancel:visited {
@@ -913,8 +913,8 @@ button[type="submit"]:hover {
     background-image: linear-gradient(#63af64, #519e52 1px, #3b723c);
 }
 
-.state_cancel:hover,
-.state_cancel:focus,
+:not(.buttonless_link).state_cancel:hover,
+:not(.buttonless_link).state_cancel:focus,
 input[type="reset"]:hover,
 input[type="submit"].state_cancel:hover,
 input[type="submit"].state_cancel:focus {
@@ -957,7 +957,7 @@ button[type="submit"]:active {
     border-color: #182f18 #2f5c30 #468847;
 }
 
-.state_cancel:active,
+:not(.buttonless_link).state_cancel:active,
 input[type="reset"]:active
 input[type="submit"].state_cancel:active {
     background-image: -webkit-linear-gradient(#cc7a79, #b94a48 1px, #c26260);
@@ -1008,10 +1008,10 @@ button[type="submit"]:focus {
 }
 /* entry trackbacks & in-group clearfield buttons */
 .buttonless_link.state_cancel {
-    background-image: linear-gradient(#ffdddd, #b94a48);
-    border: 2px solid;
-    border-color: #ede6dc;
+    background: linear-gradient(#cc7a79,#ff1612);
+    border: 2px solid #ffb294;
     cursor: pointer;
+    color: #fffefe;
 }
 
 .icon-user.admin, .icon-users.admin {
