@@ -2920,27 +2920,178 @@ window.StyxProgress = new StyxProgressWidget();
         },
 
         /**
-         * Generic collapsible section toggle with icon switching, ARIA sync, and optional localStorage persistence.
+         * Resolves storage backend, key, and persistence mode for a collapsible toggle
+         * to prevent state collisions across forms (e.g. Static Pages vs. Spamblock).
          *
-         * @param {jQuery|HTMLElement|string} toggler - The trigger button or link.
-         * @param {jQuery|HTMLElement|string} [target] - Target element to toggle. If omitted, resolved via href/data-href.
-         * @param {string} [stateClass='additional_info'] - CSS class to toggle on target.
-         * @param {string} [stateIcon='> span'] - Selector inside toggler to find icon span.
-         * @param {string} [stateOpen] - Icon class when section is open.
-         * @param {string} [stateClosed='icon-right-dir'] - Icon class when section is closed.
+         * @param {jQuery} $toggler - Trigger element for the collapsible section.
+         * @param {string} targetSelector - Target element selector resolved from href or data-href.
+         * @returns {{storage: Storage|null, key: string|null, mode: 'local'|'session'|'none'}}
+         */
+        resolveTogglePersistence($toggler, targetSelector) {
+            const explicitMode = ($toggler.attr('data-storage') || '').toLowerCase();
+            const idPart = $toggler.attr('id') || targetSelector || 'anon';
+            const pathPart = window.location.pathname || '/';
+
+            if (explicitMode === 'none') {
+                return { storage: null, key: null, mode: 'none' };
+            }
+
+            const isStaticPage =
+                $toggler.hasClass('sp_toggle') ||
+                Boolean($toggler.closest('#staticpage_form, form[name*="staticpage"]').length);
+
+            if (explicitMode === 'local' || (!explicitMode && isStaticPage)) {
+                return {
+                    storage: window.localStorage || null,
+                    key: `styx_toggle:sp:${pathPart}:${idPart}:${targetSelector}`,
+                    mode: 'local'
+                };
+            }
+
+            const isSpamblock =
+                $toggler.hasClass('show_config_option_hide') ||
+                Boolean($toggler.closest('#plugin_options').length && $toggler.hasClass('show_config_option'));
+
+            if (explicitMode === 'session' || (!explicitMode && isSpamblock)) {
+                return {
+                    storage: window.sessionStorage || null,
+                    key: `styx_toggle:sb:${idPart}:${targetSelector}`,
+                    mode: 'session'
+                };
+            }
+
+            // Unknown or future toggles opt out of shared localStorage by default.
+            return { storage: null, key: null, mode: 'none' };
+        },
+
+        /**
+         * Reads a persisted toggle state from the resolved Web Storage backend.
+         *
+         * @param {{storage: Storage|null, key: string|null, mode: string}} persistence - Resolved persistence descriptor.
+         * @returns {string|null} Stored state string, or null if unavailable or inaccessible.
+         */
+        readToggleState(persistence) {
+            if (!persistence || !persistence.storage || !persistence.key) return null;
+            try {
+                return persistence.storage.getItem(persistence.key);
+            } catch (_) {
+                return null;
+            }
+        },
+
+        /**
+         * Restores DOM, icon, and ARIA states for collapsible toggles from their
+         * resolved storage backend. Session-scoped toggles default to closed when unset.
+         *
+         * @param {string} [scopeSelector='.show_config_option'] - Selector matching toggles to restore.
+         * @param {string} [stateClass='additional_info'] - Visibility class toggled on the target element.
+         * @param {string} [stateIcon='> span'] - Selector locating the icon element inside the toggle.
+         * @param {string} [stateClosed='icon-right-dir'] - Icon class used when collapsed.
+         * @param {string} [stateOpen='icon-down-dir'] - Icon class used when expanded.
+         * @returns {void}
+         */
+        restoreCollapsibleStates(scopeSelector = '.show_config_option', stateClass = 'additional_info', stateIcon = '> span', stateClosed = 'icon-right-dir', stateOpen = 'icon-down-dir') {
+            const self = this;
+            $(scopeSelector).each(function () {
+                const $toggler = $(this);
+                const targetSelector = $toggler.attr('href') || $toggler.data('href');
+                if (!targetSelector || targetSelector === '#') return;
+
+                const $target = $(targetSelector);
+                if (!$target.length) return;
+
+                const persistence = self.resolveTogglePersistence($toggler, targetSelector);
+                if (!persistence || persistence.mode === 'none') return;
+
+                const saved = self.readToggleState(persistence);
+                const shouldBeOpen = saved === 'true';
+
+                // Force session-scoped toggles (e.g. Spamblock) to their session state so
+                // open server-rendered defaults do not leak across reloads.
+                if (saved === null && persistence.mode !== 'session') return;
+
+                const $icon = $toggler.find(stateIcon);
+                $target.toggleClass(stateClass, !shouldBeOpen);
+                $toggler.toggleClass('active', shouldBeOpen);
+                $toggler.attr('aria-expanded', shouldBeOpen ? 'true' : 'false');
+                $target.attr('aria-hidden', shouldBeOpen ? 'false' : 'true');
+
+                if ($icon.length) {
+                    $icon.removeClass(`${stateOpen} ${stateClosed}`).addClass(shouldBeOpen ? stateOpen : stateClosed);
+                }
+            });
+        },
+
+        /**
+         * Persists a toggle state and purges legacy localStorage keys for session-scoped toggles.
+         *
+         * @param {{storage: Storage|null, key: string|null, mode: string}} persistence - Resolved persistence descriptor.
+         * @param {string} value - State value to store (typically 'true' or 'false').
+         * @param {string|undefined} togglerId - Optional DOM ID used to clean up legacy `show_*` keys.
+         * @returns {void}
+         */
+        writeToggleState(persistence, value, togglerId) {
+            if (!persistence || !persistence.storage || !persistence.key) return;
+            try {
+                persistence.storage.setItem(persistence.key, value);
+                if (persistence.mode === 'session' && window.localStorage && togglerId) {
+                    window.localStorage.removeItem(`show_${togglerId}`);
+                }
+            } catch (_) {
+                // Ignore quota and private-browsing storage errors.
+            }
+        },
+
+        /**
+         * Runs a one-time post-upgrade cleanup that removes colliding legacy
+         * `show_optionel*` entries from localStorage.
+         *
+         * @returns {void}
+         */
+        cleanupLegacyToggleStorage() {
+            if (!window.localStorage) return;
+            const guardKey = 'styx_toggle_cleanup_v1';
+            if (localStorage.getItem(guardKey) === '1') return;
+
+            try {
+                const toRemove = [];
+                for (let i = 0; i < localStorage.length; i += 1) {
+                    const key = localStorage.key(i);
+                    if (key && /^show_optionel\d+$/i.test(key)) {
+                        toRemove.push(key);
+                    }
+                }
+                toRemove.forEach((key) => localStorage.removeItem(key));
+                localStorage.setItem(guardKey, '1');
+            } catch (_) {
+                // Ignore storage access errors.
+            }
+        },
+
+        /**
+         * Toggles a collapsible section with icon updates, ARIA synchronization,
+         * and scoped persistence via resolveTogglePersistence / writeToggleState.
+         *
+         * @param {jQuery|HTMLElement|string} toggler - Trigger button or link.
+         * @param {jQuery|HTMLElement|string} [target] - Target element; falls back to href or data-href.
+         * @param {string} [stateClass='additional_info'] - Visibility class toggled on the target.
+         * @param {string} [stateIcon='> span'] - Selector locating the icon element inside the toggle.
+         * @param {string} [stateOpen] - Icon class when expanded; inferred from class name if omitted.
+         * @param {string} [stateClosed='icon-right-dir'] - Icon class when collapsed.
+         * @returns {void}
          */
         toggle_collapsible(toggler, target, stateClass = 'additional_info', stateIcon = '> span', stateOpen, stateClosed = 'icon-right-dir') {
             const $toggler = $(toggler);
             if (!$toggler.length) return;
 
-            // Resolve target if not explicitly passed
+            // Resolve target if not explicitly passed.
             const targetSelector = target || $toggler.attr('href') || $toggler.data('href');
             if (!targetSelector || targetSelector === '#') return;
 
             const $target = $(targetSelector);
             if (!$target.length) return;
 
-            // Determine default open icon based on element class context
+            // Determine default open icon based on element class context.
             if (!stateOpen) {
                 const className = $toggler.attr('class') || '';
                 stateOpen = className.startsWith('button_link toggle_comment_full') ? 'icon-up-dir' : 'icon-down-dir';
@@ -2949,35 +3100,31 @@ window.StyxProgress = new StyxProgressWidget();
             const $toggleIcon = $toggler.find(stateIcon);
             const isCurrentlyOpen = $toggleIcon.hasClass(stateOpen);
 
-            // Special case: Single comment summary toggle (e.g. #c197_full -> #c197_summary)
+            // Special case: Single comment summary toggle (e.g. #c197_full -> #c197_summary).
             const tgData = $toggler.data('href') || $toggler.attr('href') || '';
             if (/#c[0-9]+_full/.test(tgData)) {
                 const summarySelector = tgData.replace('_full', '_summary');
                 $(summarySelector).toggleClass(stateClass);
             }
 
-            // Perform toggle state switch
+            // Switch toggle state and persist according to resolved scope.
             const togglerId = $toggler.attr('id');
-            const storageKey = togglerId ? `show_${togglerId}` : null;
+            const persistence = this.resolveTogglePersistence($toggler, targetSelector);
 
             if (isCurrentlyOpen) {
                 $toggler.removeClass('active');
                 $toggleIcon.removeClass(stateOpen).addClass(stateClosed);
-                if (storageKey && window.localStorage) {
-                    localStorage.setItem(storageKey, 'false');
-                }
+                this.writeToggleState(persistence, 'false', togglerId);
             } else {
                 $toggler.addClass('active');
                 $toggleIcon.removeClass(stateClosed).addClass(stateOpen);
-                if (storageKey && window.localStorage) {
-                    localStorage.setItem(storageKey, 'true');
-                }
+                this.writeToggleState(persistence, 'true', togglerId);
             }
 
-            // Toggle main target visibility class
+            // Toggle main target visibility class.
             const isHiddenNow = $target.toggleClass(stateClass).hasClass(stateClass);
 
-            // Sync ARIA state
+            // Synchronize ARIA attributes.
             $toggler.attr('aria-expanded', !isHiddenNow ? 'true' : 'false');
             $target.attr('aria-hidden', isHiddenNow ? 'true' : 'false');
         },
@@ -3380,6 +3527,14 @@ window.StyxProgress = new StyxProgressWidget();
         // Auto-initialize StyxProgress if overlay is present on page load
         if (document.getElementById('progressWidget')) {
             window.StyxProgress.init();
+        }
+
+        // Run one-time post-upgrade cleanup for legacy toggle storage keys.
+        serendipity.cleanupLegacyToggleStorage();
+
+        // Restore session-backed toggle states on plugin option forms.
+        if ($('#plugin_options').length > 0) {
+            serendipity.restoreCollapsibleStates('#plugin_options .show_config_option');
         }
 
         // ====================================================================
