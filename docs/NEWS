@@ -1,6 +1,14 @@
 Version 5.x DEV
  ------------------------------------------------------------------------
 
+ * serendipity_styx.js:
+   - Refactor Plugin toggles since they were influencing each other, i.e.
+     staticpage entryForm toggles vs spamblock plugin configuration toggles.
+     Now localStorage sets are namespaced, and we now even have a real SESSION
+     storage for the ones that don't use a persistent storage (like spamblock).
+     Additionally a storage cleanup helper is running once ON upgrade to not
+     run into toggle setup conflicts again.
+
  * Upgrade global /b5/ assets to new 5.3 Series Bootstrap v5.3.9 revision
         https://github.com/twbs/bootstrap/releases/tag/v5.3.9
 
