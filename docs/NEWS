@@ -8,12 +8,10 @@ Version 5.x DEV
      storage for the ones that don't use a persistent storage (like spamblock).
      Additionally a storage cleanup helper is running once ON upgrade to not
      run into toggle setup conflicts again.
+   - Add missing deSelect() helper method for group form multiselect fields
 
  * Upgrade global /b5/ assets to new 5.3 Series Bootstrap v5.3.9 revision
         https://github.com/twbs/bootstrap/releases/tag/v5.3.9
-
- * Add rarely used missing deSelect() helper method for group form multiselect
-   fields to the refactored serendipity_styx.js file.
 
  * default/styx:
    - Re-style mark and selection default colors for light vs dark modes
