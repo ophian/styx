@@ -3,6 +3,7 @@ Version 5.x DEV
 
  * Fix an old Smarty bug in the general configuration template for matching
    toggle pointers index keys. Now using consistent @iteration incremental.
+   - Prepare config_template for session stored configuration_group toggles
 
  * serendipity_styx.js:
    - Refactor Plugin toggles since they were influencing each other, i.e.
