@@ -2,7 +2,7 @@ Version 5.x DEV
  ------------------------------------------------------------------------
 
  * Fix an old Smarty bug in the general configuration template for matching
-   toggle pointers index keys.
+   toggle pointers index keys. Now using consistent @iteration incremental.
 
  * serendipity_styx.js:
    - Refactor Plugin toggles since they were influencing each other, i.e.
