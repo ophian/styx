@@ -2932,7 +2932,7 @@ window.StyxProgress = new StyxProgressWidget();
             const idPart = $toggler.attr('id') || targetSelector || 'anon';
             const pathPart = window.location.pathname || '/';
 
-            if (explicitMode === 'none') {
+            if (explicitMode === 'none' || targetSelector === '#more') {
                 return { storage: null, key: null, mode: 'none' };
             }
 
@@ -2940,22 +2940,38 @@ window.StyxProgress = new StyxProgressWidget();
                 $toggler.hasClass('sp_toggle') ||
                 Boolean($toggler.closest('#staticpage_form, form[name*="staticpage"]').length);
 
-            if (explicitMode === 'local' || (!explicitMode && isStaticPage)) {
+            if ((explicitMode === 'local' || !explicitMode) && isStaticPage) {
                 return {
                     storage: window.localStorage || null,
-                    key: `styx_toggle:sp:${pathPart}:${idPart}:${targetSelector}`,
+                    key: `styx_toggle:STATICPAGE:${pathPart}:${idPart}:${targetSelector}`,
                     mode: 'local'
                 };
             }
 
-            const isSpamblock =
-                $toggler.hasClass('show_config_option_hide') ||
+            const isPluginConfigGroup =
                 Boolean($toggler.closest('#plugin_options').length && $toggler.hasClass('show_config_option'));
+            // find fieldset id plugin_basename ['xxx_togglegroup']
+            const eventName = isPluginConfigGroup
+                ? $toggler.closest('#plugin_options').find('fieldset').attr('id')
+                : 'none';
 
-            if (explicitMode === 'session' || (!explicitMode && isSpamblock)) {
+            if ((explicitMode === 'session' || !explicitMode) && isPluginConfigGroup && eventName !== 'none') {
+                const pluginName = eventName.split("_")[0].toUpperCase(); // e.g. BEE
                 return {
                     storage: window.sessionStorage || null,
-                    key: `styx_toggle:sb:${idPart}:${targetSelector}`,
+                    key: `styx_toggle:${pluginName}:${idPart}:${targetSelector}`,
+                    mode: 'session'
+                };
+            }
+
+            const isConfiguration =
+                !isPluginConfigGroup &&
+                Boolean($toggler.closest('#serendipity_config_options').length && $toggler.hasClass('show_config_option'));
+
+            if ((explicitMode === 'session' || !explicitMode) && isConfiguration) {
+                return {
+                    storage: window.sessionStorage || null,
+                    key: `styx_toggle:CONFIG:${idPart}:${targetSelector}`,
                     mode: 'session'
                 };
             }
@@ -3535,6 +3551,10 @@ window.StyxProgress = new StyxProgressWidget();
         // Restore session-backed toggle states on plugin option forms.
         if ($('#plugin_options').length > 0) {
             serendipity.restoreCollapsibleStates('#plugin_options .show_config_option');
+        }
+        // Restore session-backed toggle states on general configuration option form.
+        if ($('#serendipity_config_options').length > 0) {
+            serendipity.restoreCollapsibleStates('#serendipity_config_options .show_config_option');
         }
 
         // ====================================================================
@@ -5512,19 +5532,6 @@ window.StyxProgress = new StyxProgressWidget();
                 $el.toggleClass('active', !optsCollapsed);
                 defaultConfigState = false;
             });
-
-            // Restore initial default states for specific views
-            if (defaultConfigState && ($('#plugin_options').length > 0 || $('#template_options').length > 0)) {
-                // Plugin & Theme options: keep default HTML state
-            } else if (defaultConfigState && $('#serendipity_config_options').length > 0) {
-                // Main Serendipity configuration: reset & open first group
-                $('#show_config_all').trigger('click').trigger('click');
-                $('#optionel1').find('span').removeClass('icon-right-dir').addClass('icon-down-dir');
-                $('#el0').removeClass('additional_info');
-            } else {
-                // Default: Expand options that are not explicitly hidden
-                $('.show_config_option:not(.show_config_option_hide)').trigger('click');
-            }
         }
 
         /* ==========================================================
