@@ -16,14 +16,14 @@
 {if count($config) > 1}
 {if $allowToggle}
             <h3 class="toggle_headline">
-                <button id="optionel{$category@index}" class="show_config_option icon_link{if $category@first} show_config_option_hide{/if}" type="button" data-href="#el{$category@index}" title="{$CONST.TOGGLE_OPTION}"><span class="icon-right-dir" aria-hidden="true"></span> {$category.title}</button>
+                <button id="optionel{$category@iteration}" class="show_config_option icon_link{if $category@first} show_config_option_hide{/if}" type="button" data-href="#el{$category@iteration}" title="{$CONST.TOGGLE_OPTION}"><span class="icon-right-dir" aria-hidden="true"></span> {$category.title}</button>
             </h3>
 {else}
             <h3>{$category.title}</h3>
 {/if}
 {/if}
 
-            <div id="el{$category@index}" class="config_optiongroup{if isset($config_groupkeys) AND $config_groupkeys@last} config_optiongroup_last{/if} option_list" aria-label="{$category.description}">
+            <div id="el{$category@iteration}" class="config_optiongroup{if isset($config_groupkeys) AND $config_groupkeys@last} config_optiongroup_last{/if} option_list" aria-label="{$category.description}">
 {foreach $category.items AS $item}{cycle assign='zebra_class' values='odd,even'}{if isset($item.guessedInput) AND $item.guessedInput}
 {if $item.type == 'bool'}
 
