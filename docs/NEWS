@@ -12,10 +12,10 @@ Version 5.x DEV
      storage for the ones that don't use a persistent storage (like spamblock).
      Additionally a storage cleanup helper is running once ON upgrade to not
      run into toggle setup conflicts again.
-     Remember: Browser session storage is not HTTP sessions.
-        It just means a localStorage set bound to the tab in which it used!
-        Session stored data is automatically garbaged when the tab gets
-        closed by the user, while localStorage data survives it.
+     NOTE: Browser session storage is not HTTP sessions.
+        It just means a localStorage set, bound to the tab in which it is used!
+        Session stored data is automatically garbaged when the tab gets closed
+        by the user, while persistent localStorage data just survives it.
    - Add missing deSelect() helper method for group form multiselect fields
 
  * Upgrade global /b5/ assets to new 5.3 Series Bootstrap v5.3.9 revision
