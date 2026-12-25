@@ -1,6 +1,9 @@
 Version 5.x DEV
  ------------------------------------------------------------------------
 
+ * spamblock: Fix potential issues where references to variables in the
+              $eventData array were missing passed to log() data.
+
  * [pure] theme: Fix pure.js null variable usage when no sidebar/toc and other
 
  * Fix an old Smarty bug in the general configuration template for matching
