@@ -30,7 +30,7 @@ class serendipity_event_spamblock extends serendipity_event
             'smarty'      => '4.1',
             'php'         => '8.2'
         ));
-        $propbag->add('version',       '2.98');
+        $propbag->add('version',       '2.99');
         $propbag->add('event_hooks',    array(
             'frontend_saveComment' => true,
             'external_plugin'      => true,
@@ -580,7 +580,7 @@ class serendipity_event_spamblock extends serendipity_event
             return;
         } else {
             // DEBUG - Disabled by Grischa Brockhaus on Jul 15, 2009 in 07c12ca5160f531cefa57e3eef6ed193535dee0d for blown up spamblocklog table
-            //$this->log($this->logfile, $eventData['id'], 'AKISMET_SERVER', 'Using Akismet server at ' . $server, $addData);
+            //$this->log($this->logfile, $eventData['id'] ?? 'noID', 'AKISMET_SERVER', 'Using Akismet server at ' . $server, $addData);
         }
         $req = serendipity_request_object('http://' . $server . '/1.1/verify-key', 'post', $options);
 
@@ -596,14 +596,14 @@ class serendipity_event_spamblock extends serendipity_event
         } catch (HTTP_Request2_Exception $e) {
             $ret['is_spam'] = false;
             $ret['message'] = 'API Verification Request failed';
-            $this->log($this->logfile, $eventData['id'], 'API_ERROR', 'Akismet HTTP verification request failed.', $addData);
+            $this->log($this->logfile, $eventData['id'] ?? 'noID', 'API_ERROR', 'Akismet HTTP verification request failed.', $addData);
             return;
         }
 
         if (!preg_match('@valid@i', $reqdata)) {
             $ret['is_spam'] = false;
             $ret['message'] = 'API Verification failed';
-            $this->log($this->logfile, $eventData['id'], 'API_ERROR', 'Akismet API verification failed: ' . $reqdata, $addData);
+            $this->log($this->logfile, $eventData['id'] ?? 'noID', 'API_ERROR', 'Akismet API verification failed: ' . $reqdata, $addData);
             return;
         }
 
@@ -624,7 +624,7 @@ class serendipity_event_spamblock extends serendipity_event
         } catch (HTTP_Request2_Exception $e) {
             $ret['is_spam'] = false;
             $ret['message'] = 'Akismet Request failed';
-            $this->log($this->logfile, $eventData['id'], 'API_ERROR', 'Akismet HTTP request failed.', $addData);
+            $this->log($this->logfile, $eventData['id'] ?? 'noID', 'API_ERROR', 'Akismet HTTP request failed.', $addData);
             return;
         }
 
@@ -632,7 +632,7 @@ class serendipity_event_spamblock extends serendipity_event
             $ret['is_spam'] = true;
             $ret['message'] = $reqdata;
             // DEBUG - Disabled by Grischa Brockhaus on Jul 15, 2009 in 07c12ca5160f531cefa57e3eef6ed193535dee0d for blown up spamblocklog table
-            //$this->log($this->logfile, $eventData['id'], 'AKISMET_SPAM', 'Akismet API returned spam', $addData);
+            //$this->log($this->logfile, $eventData['id'] ?? 'noID', 'AKISMET_SPAM', 'Akismet API returned spam', $addData);
         } elseif ($action == 'comment-check' && preg_match('@false@i', $reqdata)) {
             $ret['is_spam'] = false;
             $ret['message'] = $reqdata;
@@ -645,7 +645,7 @@ class serendipity_event_spamblock extends serendipity_event
         } else {
             $ret['is_spam'] = false;
             $ret['message'] = 'Akismet API failure';
-            $this->log($this->logfile, $eventData['id'], 'API_ERROR', 'Akismet API failure: ' . $reqdata, $addData);
+            $this->log($this->logfile, $eventData['id'] ?? 'noID', 'API_ERROR', 'Akismet API failure: ' . $reqdata, $addData);
         }
     }
 
@@ -665,7 +665,7 @@ class serendipity_event_spamblock extends serendipity_event
         switch($where) {
             case 'akismet.com':
                 // DEBUG - Disabled by Grischa Brockhaus on Jul 15, 2009 in 07c12ca5160f531cefa57e3eef6ed193535dee0d for blown up spamblocklog table
-                //$this->log($this->logfile, $eventData['id'], 'AKISMET_SAFETY', 'Akismet verification takes place', $addData);
+                //$this->log($this->logfile, $eventData['id'] ?? 'noID', 'AKISMET_SAFETY', 'Akismet verification takes place', $addData);
                 $ret  = array();
                 $data = array(
                   'blog'                    => $serendipity['baseURL'],
@@ -1014,7 +1014,7 @@ class serendipity_event_spamblock extends serendipity_event
                         // Check CSRF [comments only, cannot be applied to trackbacks]
                         if ($addData['type'] == 'NORMAL' && serendipity_db_bool($this->get_config('csrf', 'true'))) {
                             if (!serendipity_checkFormToken(false)) {
-                                $this->log($logfile, $eventData['id'], 'REJECTED', PLUGIN_EVENT_SPAMBLOCK_CSRF_REASON, $addData);
+                                $this->log($logfile, $eventData['id'] ?? 'noID', 'REJECTED', PLUGIN_EVENT_SPAMBLOCK_CSRF_REASON, $addData);
                                 $eventData = array('allow_comments' => false);
                                 $serendipity['messagestack']['comments'][] = PLUGIN_EVENT_SPAMBLOCK_CSRF_REASON;
                             }
@@ -1026,7 +1026,7 @@ class serendipity_event_spamblock extends serendipity_event
                             foreach($required_field_list AS $required_field) {
                                 $required_field = trim($required_field);
                                 if (empty($addData[$required_field])) {
-                                    $this->log($logfile, $eventData['id'], 'REJECTED', PLUGIN_EVENT_SPAMBLOCK_REASON_REQUIRED_FIELD, $addData);
+                                    $this->log($logfile, $eventData['id'] ?? 'noID', 'REJECTED', PLUGIN_EVENT_SPAMBLOCK_REASON_REQUIRED_FIELD, $addData);
                                     $eventData = array('allow_comments' => false);
                                     $serendipity['messagestack']['comments'][] = sprintf(PLUGIN_EVENT_SPAMBLOCK_REASON_REQUIRED_FIELD, $required_field);
                                     return false;
@@ -1037,7 +1037,7 @@ class serendipity_event_spamblock extends serendipity_event
                         /*
                         if ($addData['type'] != 'NORMAL' && empty($addData['name'])) {
                             $eventData = array('allow_coments' => false);
-                            $this->log($logfile, $eventData['id'], 'INVALIDGARV', 'INVALIDGARV', $addData);
+                            $this->log($logfile, $eventData['id'] ?? 'noID', 'INVALIDGARV', 'INVALIDGARV', $addData);
                             return false;
                         }
                         */
@@ -1059,17 +1059,17 @@ class serendipity_event_spamblock extends serendipity_event
                                 // Filter authors names, Filter URL, Filter Content, Filter Emails, Check for maximum number of links before rejecting
                                 // moderate false
                                 if (false === $this->wordfilter($logfile, $eventData, $addData, true)) {
-                                    // already there #$this->log($logfile, $eventData['id'], 'REJECTED', PLUGIN_EVENT_SPAMBLOCK_FILTER_WORDS, $addData);
+                                    // already there #$this->log($logfile, $eventData['id'] ?? 'noID', 'REJECTED', PLUGIN_EVENT_SPAMBLOCK_FILTER_WORDS, $addData);
                                     // already there #$eventData = array('allow_comments' => false);
                                     // already there #$serendipity['messagestack']['emails'][] = PLUGIN_EVENT_SPAMBLOCK_ERROR_BODY;
                                     return false;
                                 } elseif (serendipity_db_bool($this->get_config('killswitch', 'false')) === true) {
-                                    $this->log($logfile, $eventData['id'], 'REJECTED', PLUGIN_EVENT_SPAMBLOCK_REASON_KILLSWITCH, $addData);
+                                    $this->log($logfile, $eventData['id'] ?? 'noID', 'REJECTED', PLUGIN_EVENT_SPAMBLOCK_REASON_KILLSWITCH, $addData);
                                     $eventData = array('allow_comments' => false);
                                     $serendipity['messagestack']['comments'][] = PLUGIN_EVENT_SPAMBLOCK_ERROR_KILLSWITCH;
                                     return false;
                                 } else {
-                                    $this->log($logfile, $eventData['id'], 'MODERATE', PLUGIN_EVENT_SPAMBLOCK_CHECKMAIL_VERIFICATION_MAIL, $addData);
+                                    $this->log($logfile, $eventData['id'] ?? 'noID', 'MODERATE', PLUGIN_EVENT_SPAMBLOCK_CHECKMAIL_VERIFICATION_MAIL, $addData);
                                     $eventData['moderate_comments'] = true;
                                     $eventData['status']            = 'confirm1';
                                     $serendipity['csuccess']        = 'moderate';
@@ -1095,7 +1095,7 @@ class serendipity_event_spamblock extends serendipity_event
 
                             // Now that we stripped blog and entry title: Do we have an empty comment?
                             if (empty($comment)) {
-                                $this->log($logfile, $eventData['id'], 'REJECTED', PLUGIN_EVENT_SPAMBLOCK_REASON_TITLE, $addData);
+                                $this->log($logfile, $eventData['id'] ?? 'noID', 'REJECTED', PLUGIN_EVENT_SPAMBLOCK_REASON_TITLE, $addData);
                                 $eventData = array('allow_comments' => false);
                                 $serendipity['messagestack']['comments'][] = PLUGIN_EVENT_SPAMBLOCK_ERROR_BODY;
                                 return false;
@@ -1104,7 +1104,7 @@ class serendipity_event_spamblock extends serendipity_event
 
                         // Check for global emergency moderation
                         if (serendipity_db_bool($this->get_config('killswitch', 'false')) === true) {
-                            $this->log($logfile, $eventData['id'], 'REJECTED', PLUGIN_EVENT_SPAMBLOCK_REASON_KILLSWITCH, $addData);
+                            $this->log($logfile, $eventData['id'] ?? 'noID', 'REJECTED', PLUGIN_EVENT_SPAMBLOCK_REASON_KILLSWITCH, $addData);
                             $eventData = array('allow_comments' => false);
                             $serendipity['messagestack']['comments'][] = PLUGIN_EVENT_SPAMBLOCK_ERROR_KILLSWITCH;
                             return false;
@@ -1114,12 +1114,12 @@ class serendipity_event_spamblock extends serendipity_event
                         if (($addData['type'] != 'NORMAL' || $addData['source'] == 'API')
                         &&   $this->get_config('disable_api_comments', 'none') != 'none') {
                             if ($this->get_config('disable_api_comments') == 'reject') {
-                                $this->log($logfile, $eventData['id'], 'REJECTED', PLUGIN_EVENT_SPAMBLOCK_REASON_API, $addData);
+                                $this->log($logfile, $eventData['id'] ?? 'noID', 'REJECTED', PLUGIN_EVENT_SPAMBLOCK_REASON_API, $addData);
                                 $eventData = array('allow_comments' => false);
                                 $serendipity['messagestack']['comments'][] = PLUGIN_EVENT_SPAMBLOCK_REASON_API;
                                 return false;
                             } elseif ($this->get_config('disable_api_comments') == 'moderate') {
-                                $this->log($logfile, $eventData['id'], 'MODERATE', PLUGIN_EVENT_SPAMBLOCK_REASON_API, $addData);
+                                $this->log($logfile, $eventData['id'] ?? 'noID', 'MODERATE', PLUGIN_EVENT_SPAMBLOCK_REASON_API, $addData);
                                 $eventData['moderate_comments'] = true;
                                 $serendipity['csuccess']        = 'moderate';
                                 $serendipity['moderate_reason'] = PLUGIN_EVENT_SPAMBLOCK_REASON_API;
@@ -1145,7 +1145,7 @@ class serendipity_event_spamblock extends serendipity_event
                                 $tipval_method = $trackback_ipvalidation_option == 'reject' ? 'REJECTED' : 'MODERATE';
                                 // Getting host from URL successfully?
                                 if (!is_array($parts)) { // not a valid URL
-                                    $this->log($logfile, $eventData['id'], $tipval_method, sprintf(PLUGIN_EVENT_SPAMBLOCK_REASON_IPVALIDATION, $addData['url'], '-', '-'), $addData);
+                                    $this->log($logfile, $eventData['id'] ?? 'noID', $tipval_method, sprintf(PLUGIN_EVENT_SPAMBLOCK_REASON_IPVALIDATION, $addData['url'], '-', '-'), $addData);
                                     if ($trackback_ipvalidation_option == 'reject') {
                                         $eventData = array('allow_comments' => false);
                                         $serendipity['messagestack']['comments'][] = sprintf(PLUGIN_EVENT_SPAMBLOCK_REASON_IPVALIDATION, $addData['url'], '-', '-');
@@ -1162,7 +1162,7 @@ class serendipity_event_spamblock extends serendipity_event
                                     $sender_ua    = $debug ? ', ua="' . $_SERVER['HTTP_USER_AGENT'] . '"' : '';
                                     // Is host IP and sender IP matching? Comparable only, if both are in same IPv4 format. Else use the whitelist!
                                     if ($trackback_ip != $sender_ip) {
-                                        $this->log($logfile, $eventData['id'], $tipval_method, sprintf(PLUGIN_EVENT_SPAMBLOCK_REASON_IPVALIDATION, $parts['host'], $trackback_ip, $sender_ip  . $sender_ua), $addData);
+                                        $this->log($logfile, $eventData['id'] ?? 'noID', $tipval_method, sprintf(PLUGIN_EVENT_SPAMBLOCK_REASON_IPVALIDATION, $parts['host'], $trackback_ip, $sender_ip  . $sender_ua), $addData);
                                         if ($trackback_ipvalidation_option == 'reject' && $is_ipv6 == false) {
                                             $eventData = array('allow_comments' => false);
                                             $serendipity['messagestack']['comments'][] = sprintf(PLUGIN_EVENT_SPAMBLOCK_REASON_IPVALIDATION, $parts['host'], $trackback_ip, $sender_ip . $sender_ua);
@@ -1187,12 +1187,12 @@ class serendipity_event_spamblock extends serendipity_event
                             if ($spam['is_spam'] !== false) {
                                 $this->IsHardcoreSpammer();
                                 if ($akismet == 'moderate') {
-                                    $this->log($logfile, $eventData['id'], 'MODERATE', PLUGIN_EVENT_SPAMBLOCK_REASON_AKISMET_SPAMLIST . ': ' . $spam['message'], $addData);
+                                    $this->log($logfile, $eventData['id'] ?? 'noID', 'MODERATE', PLUGIN_EVENT_SPAMBLOCK_REASON_AKISMET_SPAMLIST . ': ' . $spam['message'], $addData);
                                     $eventData['moderate_comments'] = true;
                                     $serendipity['csuccess']        = 'moderate';
                                     $serendipity['moderate_reason'] = PLUGIN_EVENT_SPAMBLOCK_ERROR_BODY . ' (Akismet)';
                                 } else {
-                                    $this->log($logfile, $eventData['id'], 'REJECTED', PLUGIN_EVENT_SPAMBLOCK_REASON_AKISMET_SPAMLIST . ': ' . $spam['message'], $addData);
+                                    $this->log($logfile, $eventData['id'] ?? 'noID', 'REJECTED', PLUGIN_EVENT_SPAMBLOCK_REASON_AKISMET_SPAMLIST . ': ' . $spam['message'], $addData);
                                     $eventData = array('allow_comments' => false);
                                     $serendipity['messagestack']['comments'][] = PLUGIN_EVENT_SPAMBLOCK_ERROR_BODY;
                                     return false;
@@ -1228,7 +1228,7 @@ class serendipity_event_spamblock extends serendipity_event
                             serendipity_request_end();
 
                             if ($is_valid === false) {
-                                $this->log($logfile, $eventData['id'], 'REJECTED', PLUGIN_EVENT_SPAMBLOCK_REASON_TRACKBACKURL, $addData);
+                                $this->log($logfile, $eventData['id'] ?? 'noID', 'REJECTED', PLUGIN_EVENT_SPAMBLOCK_REASON_TRACKBACKURL, $addData);
                                 $eventData = array('allow_comments' => false);
                                 $serendipity['messagestack']['comments'][] = PLUGIN_EVENT_SPAMBLOCK_REASON_TRACKBACKURL;
                                 return false;
@@ -1244,7 +1244,7 @@ class serendipity_event_spamblock extends serendipity_event
                         $add2_count = substr_count(mb_strtolower($addData['comment']), 'https://');
                         $link_count = $link_count + $add2_count;
                         if ($links_reject > 0 && $link_count > $links_reject) {
-                            $this->log($logfile, $eventData['id'], 'REJECTED', PLUGIN_EVENT_SPAMBLOCK_REASON_LINKS_REJECT, $addData);
+                            $this->log($logfile, $eventData['id'] ?? 'noID', 'REJECTED', PLUGIN_EVENT_SPAMBLOCK_REASON_LINKS_REJECT, $addData);
                             $eventData = array('allow_comments' => false);
                             $serendipity['messagestack']['comments'][] = PLUGIN_EVENT_SPAMBLOCK_ERROR_BODY;
                             return false;
@@ -1253,7 +1253,7 @@ class serendipity_event_spamblock extends serendipity_event
                         // Captcha checking
                         if ($show_captcha && $addData['type'] == 'NORMAL') {
                             if (!isset($_SESSION['spamblock']['captcha']) || !isset($serendipity['POST']['captcha']) || strtolower($serendipity['POST']['captcha']) != strtolower($_SESSION['spamblock']['captcha'])) {
-                                $this->log($logfile, $eventData['id'], 'REJECTED', sprintf(PLUGIN_EVENT_SPAMBLOCK_REASON_CAPTCHAS, $serendipity['POST']['captcha'], $_SESSION['spamblock']['captcha']), $addData);
+                                $this->log($logfile, $eventData['id'] ?? 'noID', 'REJECTED', sprintf(PLUGIN_EVENT_SPAMBLOCK_REASON_CAPTCHAS, $serendipity['POST']['captcha'], $_SESSION['spamblock']['captcha'] ?? 'noDa'), $addData);
                                 $eventData = array('allow_comments' => false);
                                 $serendipity['messagestack']['comments'][] = PLUGIN_EVENT_SPAMBLOCK_ERROR_CAPTCHAS;
                                 return false;
@@ -1269,7 +1269,7 @@ class serendipity_event_spamblock extends serendipity_event
                         // Check for forced COMMENT moderation (X days) w/ $forcemoderation !!
                         if ($addData['type'] == 'NORMAL' && $forcemoderation > 0 && isset($eventData['timestamp']) && $eventData['timestamp'] < (time() - ($forcemoderation * 60 * 60 * 24))) {
                             $fm_method = $forcemoderation_treat == 'reject' ? 'REJECTED' : 'MODERATE';
-                            $this->log($logfile, $eventData['id'], $fm_method, PLUGIN_EVENT_SPAMBLOCK_REASON_FORCEMODERATION, $addData);
+                            $this->log($logfile, $eventData['id'] ?? 'noID', $fm_method, PLUGIN_EVENT_SPAMBLOCK_REASON_FORCEMODERATION, $addData);
                             if ($forcemoderation_treat == 'reject') {
                                 $eventData = array('allow_comments' => false);
                                 $serendipity['messagestack']['comments'][] = PLUGIN_EVENT_SPAMBLOCK_REASON_FORCEMODERATION;
@@ -1284,7 +1284,7 @@ class serendipity_event_spamblock extends serendipity_event
                         // Check for forced TRACKBACK moderation w/ $forcemoderationt !!
                         if ($addData['type'] != 'NORMAL' && $forcemoderationt > 0 && $eventData['timestamp'] < (time() - ($forcemoderationt * 60 * 60 * 24))) {
                             $fmt_method = $forcemoderationt_treat == 'reject' ? 'REJECTED' : 'MODERATE';
-                            $this->log($logfile, $eventData['id'], $fmt_method, PLUGIN_EVENT_SPAMBLOCK_REASON_FORCEMODERATION, $addData);
+                            $this->log($logfile, $eventData['id'] ?? 'noID', $fmt_method, PLUGIN_EVENT_SPAMBLOCK_REASON_FORCEMODERATION, $addData);
                             if ($forcemoderationt_treat == 'reject') {
                                 $eventData = array('allow_comments' => false);
                                 $serendipity['messagestack']['comments'][] = PLUGIN_EVENT_SPAMBLOCK_REASON_FORCEMODERATION;
@@ -1298,7 +1298,7 @@ class serendipity_event_spamblock extends serendipity_event
 
                         // Check for disallowed trackback/pingback to pass-through outside of time-framed allowed comments (@see forceopentopublic)
                         if ($_disallow_trackbacks_passthrough) {
-                            $this->log($logfile, $eventData['id'], 'REJECTED', PLUGIN_EVENT_SPAMBLOCK_REASON_DATE, $addData);
+                            $this->log($logfile, $eventData['id'] ?? 'noID', 'REJECTED', PLUGIN_EVENT_SPAMBLOCK_REASON_DATE, $addData);
                             $eventData['moderate_comments'] = false;
                             $serendipity['csuccess']        = 'reject'; // overwrites the 'true' value probably
                             $serendipity['moderate_reason'] = PLUGIN_EVENT_SPAMBLOCK_REASON_DATE;
@@ -1307,7 +1307,7 @@ class serendipity_event_spamblock extends serendipity_event
 
                         // Check for maximum number of links before forcing moderation
                         if ($links_moderate > 0 && $link_count > $links_moderate) {
-                            $this->log($logfile, $eventData['id'], 'REJECTED', PLUGIN_EVENT_SPAMBLOCK_REASON_LINKS_MODERATE, $addData);
+                            $this->log($logfile, $eventData['id'] ?? 'noID', 'REJECTED', PLUGIN_EVENT_SPAMBLOCK_REASON_LINKS_MODERATE, $addData);
                             $eventData['moderate_comments'] = true;
                             $serendipity['csuccess']        = 'moderate';
                             $serendipity['moderate_reason'] = PLUGIN_EVENT_SPAMBLOCK_REASON_LINKS_MODERATE;
@@ -1331,7 +1331,7 @@ class serendipity_event_spamblock extends serendipity_event
                                 // we could now even extend this special trackback case to send all follow-up-siblings to state 'moderate' (and/or after n $row['counter'])
                                 if ($addData['type'] == 'NORMAL' || $mtbcase == true) {
                                     $this->IsHardcoreSpammer();
-                                    $this->log($logfile, $eventData['id'], 'REJECTED', PLUGIN_EVENT_SPAMBLOCK_REASON_BODYCLONE, $addData);
+                                    $this->log($logfile, $eventData['id'] ?? 'noID', 'REJECTED', PLUGIN_EVENT_SPAMBLOCK_REASON_BODYCLONE, $addData);
                                     $eventData = array('allow_comments' => false);
                                     $serendipity['messagestack']['comments'][] = PLUGIN_EVENT_SPAMBLOCK_ERROR_BODY;
                                     return false;
@@ -1344,7 +1344,7 @@ class serendipity_event_spamblock extends serendipity_event
                             $query = "SELECT max(timestamp) AS last_post FROM {$serendipity['dbPrefix']}comments WHERE ip = '" . serendipity_db_escape_string($_SERVER['REMOTE_ADDR']) . "'";
                             $row   = serendipity_db_query($query, true);
                             if (is_array($row) && $row['last_post'] > (time() - $this->get_config('ipflood', 2)*60)) {
-                                $this->log($logfile, $eventData['id'], 'REJECTED', PLUGIN_EVENT_SPAMBLOCK_REASON_IPFLOOD, $addData);
+                                $this->log($logfile, $eventData['id'] ?? 'noID', 'REJECTED', PLUGIN_EVENT_SPAMBLOCK_REASON_IPFLOOD, $addData);
                                 $eventData = array('allow_comments' => false);
                                 $serendipity['messagestack']['comments'][] = PLUGIN_EVENT_SPAMBLOCK_ERROR_IP;
                                 return false;
@@ -1352,7 +1352,7 @@ class serendipity_event_spamblock extends serendipity_event
                         }
 
                         if ($addData['type'] == 'NORMAL' && (string)$checkmail === 'verify_always') {
-                            $this->log($logfile, $eventData['id'], 'MODERATE', PLUGIN_EVENT_SPAMBLOCK_CHECKMAIL_VERIFICATION_MAIL, $addData);
+                            $this->log($logfile, $eventData['id'] ?? 'noID', 'MODERATE', PLUGIN_EVENT_SPAMBLOCK_CHECKMAIL_VERIFICATION_MAIL, $addData);
                             $eventData['moderate_comments'] = true;
                             $eventData['status']            = 'confirm';
                             $serendipity['csuccess']        = 'moderate';
@@ -1363,7 +1363,7 @@ class serendipity_event_spamblock extends serendipity_event
                         // Check invalid email
                         if ($addData['type'] == 'NORMAL' && serendipity_db_bool($this->get_config('checkmail', 'false'))) {
                             if (!empty($addData['email']) && !str_contains($addData['email'], '@')) {
-                                $this->log($logfile, $eventData['id'], 'REJECTED', PLUGIN_EVENT_SPAMBLOCK_REASON_CHECKMAIL, $addData);
+                                $this->log($logfile, $eventData['id'] ?? 'noID', 'REJECTED', PLUGIN_EVENT_SPAMBLOCK_REASON_CHECKMAIL, $addData);
                                 $eventData = array('allow_comments' => false);
                                 $serendipity['messagestack']['comments'][] = PLUGIN_EVENT_SPAMBLOCK_REASON_CHECKMAIL;
                                 return false;
