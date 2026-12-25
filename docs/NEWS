@@ -1,6 +1,8 @@
 Version 5.x DEV
  ------------------------------------------------------------------------
 
+ * [pure] theme: Fix pure.js null variable usage when no sidebar/toc and other
+
  * Fix an old Smarty bug in the general configuration template for matching
    toggle pointers index keys. Now using consistent @iteration incremental.
    - Prepare config_template for session stored configuration_group toggles
