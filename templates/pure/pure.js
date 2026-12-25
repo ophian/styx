@@ -155,7 +155,7 @@ const dark = () => {
 (function ($) {
     $('#serendipity_comment').on('submit', function(e) {
         // check vanilla textarea vs TinyMCE area
-        if ($("#serendipity_commentform_comment").style.display !== 'none') {
+        if ($("#serendipity_commentform_comment").style?.display !== 'none') {
             if (!$("#serendipity_commentform_comment").val().trim()) {
                 console.log('contents is empty, fill it!');
                 e.preventDefault(); // cancel submit
@@ -178,7 +178,7 @@ if (quickAccessPanel === true && $(window).width() >= 1024) {
     tocNav.setAttribute("id", "toc", "aria-label", "floating Sidebarnavigation");
     // Add the newly created element and its content into the DOM
     const currentToc = document.getElementById("toc");
-    sidebar.appendChild(tocNav, currentToc);
+    sidebar?.appendChild(tocNav, currentToc);
 
     const articles = document.querySelectorAll('#content > section > article.post');
     const toc = document.getElementById('toc'); // Now it is there; Fill it up with anchors
@@ -193,7 +193,7 @@ if (quickAccessPanel === true && $(window).width() >= 1024) {
       a.href = `#${anchor}`;
       a.textContent = label;
       a.dataset.target = anchor;
-      toc.appendChild(a);
+      toc?.appendChild(a);
     });
 
     // Add a header to the entries list
@@ -234,7 +234,7 @@ if (quickAccessPanel === true && $(window).width() >= 1024) {
     tocHead.textContent = (typeof language == 'undefined')
       ? tocLang['en'].title
       : (tocLang[language] ?? tocLang['en']).title;
-    toc.prepend(tocHead);
+    toc?.prepend(tocHead);
 
     const content = document.getElementById('content');
     const sidebarSections = document.querySelectorAll('#serendipityRightSideBar > section');
@@ -247,7 +247,7 @@ if (quickAccessPanel === true && $(window).width() >= 1024) {
     const down = document.getElementById('footer');
           down.dataset.anchor = 'bottomofpage';
     const last = sidebarSections[sidebarSections.length - 1];
-          last.dataset.anchor = 'sidebar-end';
+          if (last) last.dataset.anchor = 'sidebar-end';
     const left = document.querySelector('#content div.serendipity_entrypaging span.serendipity_entrypaging_left');
     const right = document.querySelector('#content div.serendipity_entrypaging span.serendipity_entrypaging_right');
     const start = document.querySelector('#serendipity_banner > h1 a');
@@ -317,7 +317,7 @@ if (quickAccessPanel === true && $(window).width() >= 1024) {
     }
 
     // Add the newly created element and its content into the DOM
-    toc.appendChild(up);
+    if (toc) toc.appendChild(up);
 
     // Click: Jump instantly to the relevant section (using `data-anchor` instead of `id`)
     toc.addEventListener('click', e => {
@@ -333,10 +333,10 @@ if (quickAccessPanel === true && $(window).width() >= 1024) {
     });
 
     // Active highlighting via IntersectionObserver, also using the `data-anchor` attribute
-    const links = toc.querySelectorAll('a');
+    const links = toc?.querySelectorAll('a');
     const observer = new IntersectionObserver(entries => {
       entries.forEach(entry => {
-        if (entry.isIntersecting) {
+        if (links && entry.isIntersecting) {
           links.forEach(l => l.classList.toggle('active', l.dataset.target === entry.target.dataset.anchor));
         }
       });
@@ -352,13 +352,13 @@ if (quickAccessPanel === true && $(window).width() >= 1024) {
       sidebarSections.forEach(sec => {
         sidebarContentHeight += sec.getBoundingClientRect().height;
       });
-      tocHeight = toc.getBoundingClientRect().height;
+      tocHeight = toc?.getBoundingClientRect().height;
     }
 
     function updateTocMode() {
       ($(window).width() >= 1024) ? toc.classList.remove("hide") : toc.classList.add("hide");
       const overflow = document.documentElement.scrollTop - sidebarContentHeight;
-      toc.classList.toggle('can-float', overflow > tocHeight);
+      toc?.classList.toggle('can-float', overflow > tocHeight);
     }
 
     // One Observer for Sections + content
