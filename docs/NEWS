@@ -21,11 +21,11 @@ Version 5.x DEV
         It just means a localStorage set, bound to the tab in which it is used!
         Session stored data is automatically garbaged when the tab gets closed
         by the user, while persistent localStorage data just survives it.
-     Distinguish between general and Personal Preferences config sessionStorage
-     togglers.
-     Refactor toggle management for initial states and special server ordered
-     services like the category form toggles.
-     Unset nojs default fallback toogle states for a non-faulty file load
+     * Better distinguish between general and Personal Preferences config
+       sessionStorage togglers.
+     * Refactor toggle management for initial states and special server ordered
+       services like the category form toggles.
+     * Unset nojs default fallback toogle states for a non-faulty file load
    - Add missing deSelect() helper method for group form multiselect fields
 
  * Upgrade global /b5/ assets to new 5.3 Series Bootstrap v5.3.9 revision
