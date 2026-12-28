@@ -4116,6 +4116,14 @@ img.media_mime_player_thumb,
     visibility: visible;
 }
 
+/* force open all toggles if javascript is (currently) broken */
+#serendipity_admin_page.no-js .config_optiongroup.additional_info,
+#serendipity_admin_page.no-js #serendipity_category .additional_info,
+#serendipity_admin_page.no-js #directory_permissions.additional_info {
+    display: block !important;
+    visibility: visible;
+}
+
 input[name="serendipity[filter][fileCategory]"] {
     display: none;
 }
