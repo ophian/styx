@@ -3384,11 +3384,6 @@ window.StyxProgress = new StyxProgressWidget();
             }
         }
 
-        // Unset nojs default fallback toogle states for a non-faulty serendipity_styx.js file
-        if ($('#serendipity_admin_page.no-js').length > 0) {
-            $('#serendipity_admin_page.no-js').removeClass('no-js');
-        }
-
 
         // --------------------------------------------------------------------
         // Group 4: Dashboard Sidebar Hook Accordions & State Persistence
@@ -3579,9 +3574,15 @@ window.StyxProgress = new StyxProgressWidget();
         if ($('#plugin_options').length > 0) {
             serendipity.restoreCollapsibleStates('#plugin_options .show_config_option');
         }
+
         // Restore session-backed toggle states on general configuration option form.
         if ($('#serendipity_config_options').length > 0) {
             serendipity.restoreCollapsibleStates('#serendipity_config_options .show_config_option');
+        }
+
+        // Unset nojs default fallback toogle states for a non-faulty serendipity_styx.js file
+        if ($('#serendipity_admin_page.no-js').length > 0) {
+            $('#serendipity_admin_page.no-js').removeClass('no-js');
         }
 
         // ====================================================================
