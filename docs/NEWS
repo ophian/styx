@@ -2,7 +2,7 @@ Version 5.x DEV
  ------------------------------------------------------------------------
 
  * spamblock: Fix potential issues where references to variables in the
-              $eventData array were missing passed to log() data.
+              $eventData array were missing for usage in log() data.
 
  * [pure] theme: Fix pure.js null variable usage when no sidebar/toc and other
 
