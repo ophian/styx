@@ -58,7 +58,7 @@
     </script>
 {/if}
 </head>
-<body id="serendipity_admin_page">
+<body id="serendipity_admin_page" class="no-js">
 {if NOT $admin_vars.no_banner && empty($is_embedded)}
 
     <header id="top">

@@ -11,7 +11,7 @@
     <link rel="stylesheet" href="{$head_link_stylesheet}" type="text/css">
 {if $admin_vars.admin_installed}{serendipity_hookPlugin hook="backend_header" hookAll="true"}{/if}
 </head>
-<body id="serendipity_admin_page">
+<body id="serendipity_admin_page" class="no-js">
 {if NOT $admin_vars.no_banner}
     <header id="top">
         <div id="banner{if NOT $admin_vars.is_logged_in}_install{/if}" class="clearfix">
