@@ -3384,6 +3384,11 @@ window.StyxProgress = new StyxProgressWidget();
             }
         }
 
+        // Unset nojs default fallback toogle states for a non-faulty serendipity_styx.js file
+        if ($('#serendipity_admin_page.no-js').length > 0) {
+            $('#serendipity_admin_page.no-js').removeClass('no-js');
+        }
+
 
         // --------------------------------------------------------------------
         // Group 4: Dashboard Sidebar Hook Accordions & State Persistence
