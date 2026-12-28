@@ -2936,6 +2936,18 @@ window.StyxProgress = new StyxProgressWidget();
                 return { storage: null, key: null, mode: 'none' };
             }
 
+            const isCategoryConfigGroup =
+                Boolean($toggler.closest('#serendipity_category').length && $toggler.hasClass('show_config_option'));
+
+            if ((explicitMode === '' || !explicitMode) && isCategoryConfigGroup) {
+                // do not storage save but toggle per show_config_option_hide selector
+                return {
+                    storage: null,
+                    key: null,
+                    mode: 'server'
+                };
+            }
+
             const isStaticPage =
                 $toggler.hasClass('sp_toggle') ||
                 Boolean($toggler.closest('#staticpage_form, form[name*="staticpage"]').length);
@@ -3002,15 +3014,16 @@ window.StyxProgress = new StyxProgressWidget();
          * resolved storage backend. Session-scoped toggles default to closed when unset.
          *
          * @param {string} [scopeSelector='.show_config_option'] - Selector matching toggles to restore.
+         * @param {boolean} [raw=false] - If ordered true, reverse state behavior toogle is implemented.
          * @param {string} [stateClass='additional_info'] - Visibility class toggled on the target element.
          * @param {string} [stateIcon='> span'] - Selector locating the icon element inside the toggle.
          * @param {string} [stateClosed='icon-right-dir'] - Icon class used when collapsed.
          * @param {string} [stateOpen='icon-down-dir'] - Icon class used when expanded.
          * @returns {void}
          */
-        restoreCollapsibleStates(scopeSelector = '.show_config_option', stateClass = 'additional_info', stateIcon = '> span', stateClosed = 'icon-right-dir', stateOpen = 'icon-down-dir') {
+        restoreCollapsibleStates(scopeSelector = '.show_config_option', reverseState = false, stateClass = 'additional_info', stateIcon = '> span', stateClosed = 'icon-right-dir', stateOpen = 'icon-down-dir') {
             const self = this;
-            $(scopeSelector).each(function () {
+            $(scopeSelector).each(function (index) {
                 const $toggler = $(this);
                 const targetSelector = $toggler.attr('href') || $toggler.data('href');
                 if (!targetSelector || targetSelector === '#') return;
@@ -3022,14 +3035,18 @@ window.StyxProgress = new StyxProgressWidget();
                 if (!persistence || persistence.mode === 'none') return;
 
                 const saved = self.readToggleState(persistence);
-                // Special case: A forced opened first toggle in config and personal preferences for virgin state
-                const shouldBeOpen = (saved === null && persistence.mode === 'session' && $toggler.hasClass('show_config_option_hide'))
-                    ? true
+                // Special case: A forced opened first toggle in config and personal preferences for virgin state ... normally, if not hit by reversedState ...
+                let shouldBeOpen = (saved === null && (persistence.mode === 'session' || persistence.mode === 'server') && $toggler.hasClass('show_config_option_hide'))
+                    ? reverseState ? false : true
                     : saved === 'true'; // against already having a saved toogle state
-
                 // Force session-scoped toggles (e.g. Spamblock) to their session state so
                 // open server-rendered defaults do not leak across reloads.
-                if (saved === null && persistence.mode !== 'session') return;
+                if (saved === null && persistence.mode !== 'session' && persistence.mode !== 'server') return;
+                // A very special sub case:
+                // A forced opened 1st toggle (w/o show_config_option_hide selector) and hidden (w/) for the other toggles in category forms par default
+                if (index === 0 && reverseState) {
+                    shouldBeOpen = !(shouldBeOpen); // reverse reverse the first for the categories form !! ;-)
+                }
 
                 const $icon = $toggler.find(stateIcon);
                 $target.toggleClass(stateClass, !shouldBeOpen);
@@ -5537,6 +5554,22 @@ window.StyxProgress = new StyxProgressWidget();
                 $el.toggleClass('active', !optsCollapsed);
                 defaultConfigState = false;
             });
+
+            // Restore initial default states for specific views - length > 0 is already checked above
+            if (defaultConfigState && ($('#plugin_options').length || $('#template_options').length)) {
+                // Plugin & Theme options: keep default HTML state
+                // void
+            } else if (defaultConfigState && $('#serendipity_config_options').length) {
+                // Configuration && PP setups per sessionStorage
+                // void
+            } else {
+                // Default: Expand options that are not explicitly hidden
+                const $remain = $('#serendipity_category, #image_directory_edit_form');
+                if (defaultConfigState && $remain.length) {
+                    const id = '#' + $remain.attr('id');
+                    serendipity.restoreCollapsibleStates(id + ' .show_config_option', true); // toggle reversed
+                }
+            }
         }
 
         /* ==========================================================
