@@ -2969,9 +2969,11 @@ window.StyxProgress = new StyxProgressWidget();
                 Boolean($toggler.closest('#serendipity_config_options').length && $toggler.hasClass('show_config_option'));
 
             if ((explicitMode === 'session' || !explicitMode) && isConfiguration) {
+                const toggleName =
+                    $toggler.closest('#serendipity_config_options[aria-toggle="personal"]').length ? 'PERSONAL' : 'CONFIG'; // distinguish PP vs configuration setups
                 return {
                     storage: window.sessionStorage || null,
-                    key: `styx_toggle:CONFIG:${idPart}:${targetSelector}`,
+                    key: `styx_toggle:${toggleName}:${idPart}:${targetSelector}`,
                     mode: 'session'
                 };
             }
@@ -3020,7 +3022,10 @@ window.StyxProgress = new StyxProgressWidget();
                 if (!persistence || persistence.mode === 'none') return;
 
                 const saved = self.readToggleState(persistence);
-                const shouldBeOpen = saved === 'true';
+                // Special case: A forced opened first toggle in config and personal preferences for virgin state
+                const shouldBeOpen = (saved === null && persistence.mode === 'session' && $toggler.hasClass('show_config_option_hide'))
+                    ? true
+                    : saved === 'true'; // against already having a saved toogle state
 
                 // Force session-scoped toggles (e.g. Spamblock) to their session state so
                 // open server-rendered defaults do not leak across reloads.
