@@ -3570,11 +3570,6 @@ window.StyxProgress = new StyxProgressWidget();
         // Run one-time post-upgrade cleanup for legacy toggle storage keys.
         serendipity.cleanupLegacyToggleStorage();
 
-        // Restore session-backed toggle states on plugin option forms.
-        if ($('#plugin_options').length > 0) {
-            serendipity.restoreCollapsibleStates('#plugin_options .show_config_option');
-        }
-
         // Restore session-backed toggle states on general configuration option form.
         if ($('#serendipity_config_options').length > 0) {
             serendipity.restoreCollapsibleStates('#serendipity_config_options .show_config_option');
