@@ -8,10 +8,12 @@ Version 5.x DEV
  * [pure] theme:
    - Fix pure.js null variable usage when no sidebar/toc and other
 
- * Improve an unnecessary expense in the configuration template for matching
-   toggle pointers index keys. Now using consistent @iteration numbering.
+ * Backend [templates]:
+   - Improve an unnecessary expense in the configuration template for matching
+     toggle pointers index keys. Now using consistent @iteration numbering.
    - Simplify the plugin_template for sessionStored configuration_group toggles
      removing the "show_config_option_hide" selector for initial setup states.
+   - Change icons of event and sidebar plugin tabs and their install button
 
  * Backend [JS] serendipity_styx.js:
    - Add missing deSelect() helper method for group form multiselect fields
@@ -42,9 +44,6 @@ Version 5.x DEV
    - Add .no-js toggle state [forced open] fallback to the backend CSS
    - Add the "no-js" class to the index.tpl template "serendipity_admin" body
      id selector to enable broken JS failure fallback CSS toggle default sets.
-
- * Backend:
-   - Change Icons of event and sidebar plugins tabs and their install button
 
  * [styx] theme [dark-mode]:
    - Improve entry hooked plugin header design to make it easier to
