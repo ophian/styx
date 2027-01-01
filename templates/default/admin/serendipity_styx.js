@@ -2925,12 +2925,11 @@ window.StyxProgress = new StyxProgressWidget();
          *
          * @param {jQuery} $toggler - Trigger element for the collapsible section.
          * @param {string} targetSelector - Target element selector resolved from href or data-href.
-         * @returns {{storage: Storage|null, key: string|null, mode: 'local'|'session'|'none'}}
+         * @returns {{storage: Storage|null, key: string|null, mode: 'local'|'session'|'server'|'none'}}
          */
         resolveTogglePersistence($toggler, targetSelector) {
             const explicitMode = ($toggler.attr('data-storage') || '').toLowerCase();
             const idPart = $toggler.attr('id') || targetSelector || 'anon';
-            const pathPart = window.location.pathname || '/';
 
             if (explicitMode === 'none' || targetSelector === '#more') {
                 return { storage: null, key: null, mode: 'none' };
@@ -2940,7 +2939,7 @@ window.StyxProgress = new StyxProgressWidget();
                 Boolean($toggler.closest('#serendipity_category').length && $toggler.hasClass('show_config_option'));
 
             if ((explicitMode === '' || !explicitMode) && isCategoryConfigGroup) {
-                // do not storage save but toggle per show_config_option_hide selector
+                // do not storage save - but toggle per "show_config_option_hide" selector so mode:'none' becomes toggled by 'server'
                 return {
                     storage: null,
                     key: null,
@@ -2948,18 +2947,30 @@ window.StyxProgress = new StyxProgressWidget();
                 };
             }
 
-            const isStaticPage =
-                $toggler.hasClass('sp_toggle') ||
-                Boolean($toggler.closest('#staticpage_form, form[name*="staticpage"]').length);
+            // ENTRY form
+            const isEntryToggle = Boolean($toggler.closest('#toggle_metadata, #toggle_advanced').length);
 
-            if ((explicitMode === 'local' || !explicitMode) && isStaticPage) {
+            if ((explicitMode === 'local' || !explicitMode) && isEntryToggle) {
+                // distinguish entryform toggles from idPart
                 return {
                     storage: window.localStorage || null,
-                    key: `styx_toggle:STATICPAGE:${pathPart}:${idPart}:${targetSelector}`,
+                    key: `show_toggle_${idPart.replace('toggle_', '')}`,
                     mode: 'local'
                 };
             }
 
+            // STATICPAGE form
+            const isStaticPage = $toggler.hasClass('sp_toggle');
+
+            if ((explicitMode === 'local' || !explicitMode) && isStaticPage) {
+                return {
+                    storage: window.localStorage || null,
+                    key: `show_toggle_staticpage_${targetSelector.replace('#', '')}`,
+                    mode: 'local'
+                };
+            }
+
+            // PLUGIN forms
             const isPluginConfigGroup =
                 Boolean($toggler.closest('#plugin_options').length && $toggler.hasClass('show_config_option'));
             // find fieldset id plugin_basename ['xxx_togglegroup']
@@ -2976,6 +2987,7 @@ window.StyxProgress = new StyxProgressWidget();
                 };
             }
 
+            // CONFIGURATION forms
             const isConfiguration =
                 !isPluginConfigGroup &&
                 Boolean($toggler.closest('#serendipity_config_options').length && $toggler.hasClass('show_config_option'));
@@ -2990,7 +3002,7 @@ window.StyxProgress = new StyxProgressWidget();
                 };
             }
 
-            // Unknown or future toggles opt out of shared localStorage by default.
+            // UNKNOWN or future toggles opt out of shared localStorage by default.
             return { storage: null, key: null, mode: 'none' };
         },
 
@@ -3014,7 +3026,7 @@ window.StyxProgress = new StyxProgressWidget();
          * resolved storage backend. Session-scoped toggles default to closed when unset.
          *
          * @param {string} [scopeSelector='.show_config_option'] - Selector matching toggles to restore.
-         * @param {boolean} [raw=false] - If ordered true, reverse state behavior toogle is implemented.
+         * @param {boolean} [raw=false] - If ordered true, reverse state behavior toggle is implemented.
          * @param {string} [stateClass='additional_info'] - Visibility class toggled on the target element.
          * @param {string} [stateIcon='> span'] - Selector locating the icon element inside the toggle.
          * @param {string} [stateClosed='icon-right-dir'] - Icon class used when collapsed.
@@ -3038,7 +3050,7 @@ window.StyxProgress = new StyxProgressWidget();
                 // Special case: A forced opened first toggle in config and personal preferences for virgin state ... normally, if not hit by reversedState ...
                 let shouldBeOpen = (saved === null && (persistence.mode === 'session' || persistence.mode === 'server') && $toggler.hasClass('show_config_option_hide'))
                     ? reverseState ? false : true
-                    : saved === 'true'; // against already having a saved toogle state
+                    : saved === 'true'; // against already having a saved toggle state
                 // Force session-scoped toggles (e.g. Spamblock) to their session state so
                 // open server-rendered defaults do not leak across reloads.
                 if (saved === null && persistence.mode !== 'session' && persistence.mode !== 'server') return;
@@ -3575,7 +3587,7 @@ window.StyxProgress = new StyxProgressWidget();
             serendipity.restoreCollapsibleStates('#serendipity_config_options .show_config_option');
         }
 
-        // Unset nojs default fallback toogle states for a non-faulty serendipity_styx.js file
+        // Unset nojs default fallback toggle states for a non-faulty serendipity_styx.js file
         if ($('#serendipity_admin_page.no-js').length > 0) {
             $('#serendipity_admin_page.no-js').removeClass('no-js');
         }
@@ -5287,9 +5299,9 @@ window.StyxProgress = new StyxProgressWidget();
 
         /**
          * Unified Toggle Handler for Info Panels, Filters, and Media/Template Info.
-         * Excludes sidebar accordion expanders (.btn-expander) to avoid conflict.
+         * Excludes sidebar accordion expanders (.btn-expander) to avoid conflict. Ditto for staticpage (.sp_toggle) entry form toggles.
          */
-        const infoSelectors = '.media_show_info, .template_show_info, .filters_toolbar li > a[href*="#"], .toggle_info:not(.btn-expander)';
+        const infoSelectors = '.media_show_info, .template_show_info, .filters_toolbar li > a[href*="#"], .toggle_info:not(.btn-expander, .sp_toggle)';
 
         $(document).on('click', infoSelectors, function (e) {
             e.preventDefault();
@@ -5515,6 +5527,25 @@ window.StyxProgress = new StyxProgressWidget();
             if (window.localStorage && localStorage.getItem('show_toggle_advanced') === 'true') {
                 $('#toggle_advanced').trigger('click');
             }
+        }
+
+        // Staticpage Options Collapsible Toggle
+        if ($('#backend_sp_respond').length || $('#backend_sp_simple').length) {
+            $(this).each(function () {
+                $(document).on('click', '.show_config_option', function (e) {
+                    const $el = $(this);
+                    const $target = $el.data('href');
+                    e.preventDefault();
+                    serendipity.toggle_collapsible(this, $target);
+                });
+            });
+            const $sptgls = $(this).find('.show_config_option');
+            $sptgls.each(function () {
+                const $id = $(this).data('href').replace('#', '');
+                if (window.localStorage && localStorage.getItem('show_toggle_staticpage_'+$id) === 'true') {
+                    $(this).trigger('click');
+                }
+            });
         }
 
         // Generic Collapsible Config Elements (Categories, Configuration, Directory Forms)
