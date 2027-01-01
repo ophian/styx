@@ -19,8 +19,9 @@ Version 5.x DEV
    - Add missing deSelect() helper method for group form multiselect fields
    - Refactor Plugin toggles since they were influencing each other, i.e.
      staticpage entryForm toggles vs spamblock plugin configuration toggles.
-     Now localStorage sets are namespaced, and we now even have a real SESSION
-     storage for the ones that don't use a persistent storage (like spamblock).
+     Now Storage sets are per case consistently namespaced, and we now even
+     have a real SESSION storage for the ones that don't use a persistent
+     storage (like spamblock config option toggles).
      Additionally a storage cleanup helper is running once ON upgrade to not
      run into toggle setup conflicts again.
      NOTE: Browser session storage is not HTTP sessions.
@@ -31,7 +32,10 @@ Version 5.x DEV
        sessionStorage togglers.
      * Refactor toggle management for initial states and special server ordered
        services like the category form toggles.
-     * Unset nojs default fallback toogle states for a non-faulty file load
+     * Unset nojs default fallback toggle states for a non-faulty file load.
+     * Treat entryForm and staticPage backend form toggles as being closely
+       related. The upcoming new staticpage plugin v.7.4.0 will remove its
+       previous inlined toggle management for this new core refactoring.
 
  * Upgrade global /b5/ assets to new 5.3 Series Bootstrap v5.3.9 revision
         https://github.com/twbs/bootstrap/releases/tag/v5.3.9
@@ -48,7 +52,7 @@ Version 5.x DEV
  * [styx] theme [dark-mode]:
    - Improve entry hooked plugin header design to make it easier to
      distinguish between the embedded fieldsets.
-   - Improve staticpage active toogle sets coloring
+   - Improve staticpage active toggle sets coloring
 
 
 
