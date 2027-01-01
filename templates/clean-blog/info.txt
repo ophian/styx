@@ -1,7 +1,7 @@
 Name: Clean Blog
 Author: Don Chambers, Ian Styx
-Date: 2026-10-11
-Require Serendipity: 5.2
+Date: 2027-01-01
+Require Serendipity: 5.3
 Backend: No
 Responsive: Yes
 Mobile: Yes
