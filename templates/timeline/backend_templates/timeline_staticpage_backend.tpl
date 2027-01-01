@@ -238,18 +238,14 @@
 </div>
 
 <script>
-    $('.sp_toggle').click(function () {
-        var $id   = $(this).attr('id');
-        var $name = 'staticpage_mobileform_' + $id;
-        var cb    = localStorage.getItem($name);
-        if ( cb !== null ) {
-            $('#'+$id+' > .icon-down-dir').removeClass('icon-down-dir').addClass('icon-right-dir');
-            localStorage.removeItem($name);
-        } else {
-            $('#'+$id+' > .icon-right-dir').removeClass('icon-right-dir').addClass('icon-down-dir');
-            setLocalStorage($name, true);
-        }
-    });
+    (() => {
+        'use strict';
+
+        // Make navigator switch accessible in this legacy form, statically opened
+        const spNavigator = document.getElementById('sp_navigator');
+        spNavigator?.classList.add('additional_info', 'ping');
+
+    })();
 </script>
 
 <!-- TIMELINE RESPONSIVE_TEMPLATE.TPL end -->
