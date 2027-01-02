@@ -3,6 +3,8 @@ Version 5.x DEV
 
  * [timeline, clean-blog] themes:
    - Add THEME_INSTRUCTIONS note for custom staticpage backend file
+   - Remove THEME_DEMO_AVAILABLE links since the site was given up years ago
+     and are partly only accessible via the internet archive wayback machine.
 
  * [Plugin] spamblock:
    - Fix potential issues where references to variables in the $eventData
