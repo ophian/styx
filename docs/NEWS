@@ -50,6 +50,7 @@ Version 5.x DEV
    - Add .no-js toggle state [forced open] fallback to the backend CSS
    - Add the "no-js" class to the index.tpl template "serendipity_admin" body
      id selector to enable broken JS failure fallback CSS toggle default sets.
+   - Improve size of themes unmet requirements note on tm 3/4 Column sizes
 
  * [styx] theme [dark-mode]:
    - Improve entry hooked plugin header design to make it easier to
