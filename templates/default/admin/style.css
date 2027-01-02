@@ -1678,7 +1678,12 @@ summary {
 .theme_file .unmet_requirements.msg_error {
     display: inline;
     margin: initial;
+}
+.theme_file.tmMidCol .unmet_requirements.msg_error {
     font-size: smaller;
+}
+.theme_file.tmMaxCol .unmet_requirements.msg_error {
+    font-size: xx-small;
 }
 
 .msg_error_list {
