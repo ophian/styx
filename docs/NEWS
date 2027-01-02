@@ -43,6 +43,7 @@ Version 5.x DEV
        previous inlined toggle management for this new core refactoring.
        - Update [clean-blog, timeline] themes custom staticpage backend
          templates equally, removing the toggle management js for singles.
+     * Guard session CONFIG sets against theme template_config form toggles.
 
  * Upgrade global /b5/ assets to new 5.3 Series Bootstrap v5.3.9 revision
         https://github.com/twbs/bootstrap/releases/tag/v5.3.9
