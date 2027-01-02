@@ -2987,9 +2987,13 @@ window.StyxProgress = new StyxProgressWidget();
                 };
             }
 
+            // THEME TEMPLATE CONFIGURATION form toggles shall NOT be stored since overwriting CONFIG sets
+            const isTemplateConfigGroup =
+                Boolean($toggler.closest('#template_options').length && $toggler.hasClass('show_config_option'));
+
             // CONFIGURATION forms
             const isConfiguration =
-                !isPluginConfigGroup &&
+                !isPluginConfigGroup && !isTemplateConfigGroup &&
                 Boolean($toggler.closest('#serendipity_config_options').length && $toggler.hasClass('show_config_option'));
 
             if ((explicitMode === 'session' || !explicitMode) && isConfiguration) {
