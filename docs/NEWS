@@ -28,8 +28,8 @@ Version 5.x DEV
         It just means a localStorage set, bound to the tab in which it is used!
         Session stored data is automatically garbaged when the tab gets closed
         by the user, while persistent localStorage data just survives it.
-     * Better distinguish between general and Personal Preferences config
-       sessionStorage togglers.
+     * Better distinguish the General vs Personal Preferences configuration
+       togglers for sessionStorage.
      * Refactor toggle management for initial states and special server ordered
        services like the category form toggles.
      * Unset nojs default fallback toggle states for a non-faulty file load.
@@ -37,7 +37,7 @@ Version 5.x DEV
        related. The upcoming new staticpage plugin v.7.4.0 will remove its
        previous inlined toggle management for this new core refactoring.
        - Update [clean-blog, timeline] themes custom staticpage backend
-         templates equally, removing the toggle management js.
+         templates equally, removing the toggle management js for singles.
 
  * Upgrade global /b5/ assets to new 5.3 Series Bootstrap v5.3.9 revision
         https://github.com/twbs/bootstrap/releases/tag/v5.3.9
