@@ -26,7 +26,6 @@
 @define('THEME_CUSTOM_FIELD_HEADING', 'Custom Entry Fields');
 @define('THEME_CUSTOM_FIELD_DEFINITION', 'These optional field(s) are only available when using this theme (timeline). The event plugin serendipity_event_entryproperties (extended properties for entries) must also be installed to use these field(s). The entry image will appear on both the timeline, and at the top of each detailed entry.');
 @define('THEME_ENTRY_IMAGE', 'Entry Image.');
-@define('THEME_DEMO_AVAILABLE', 'A complete English explanation of <a href="http://www.optional-necessity.com/demo/timeline/archives/13-Using-the-Timeline-theme.html">configuring and using Timeline</a> can be found on the <a href="http://www.optional-necessity.com/demo/timeline/">Timeline theme demo</a>.');
 
 //Navigation
 @define('USE_CORENAV', 'Use global navigation?');
