@@ -20,7 +20,8 @@
 <p>Dieses Theme verwendet eine rechte und eine untere Seitenleiste. Eine oder beide Seitenleisten können deaktiviert werden, indem Sie die Seitenleisten-Plugins löschen oder die Seitenleisten-Plugins in die Spalte "versteckt" in der Plugin-Konfiguration verschieben.</p>
 <p>Dieses Theme kann so konfiguriert werden, dass Kategorien und Eintrags-Tags aus den jeweiligen Sidebar-Plugins auf der Archivseite angezeigt werden. Siehe "' . THEME_PAGE_OPTIONS . '" unten.</p>
 <p>Wenn Sie das Avatar-Plugin (serendipity_event_gravatar) verwenden, konfigurieren Sie die Option "Smarty-Tag erzeugen = ja" für eine bessere Darstellung von Kommentar-Avataren.</p>
-<p>Konfigurieren Sie die serendipity_event_freetag-Option "Erweitertes Smarty = ja" für eine schönere Darstellung von Tags in der Fußzeile des Eintrags.</p>');
+<p>Konfigurieren Sie die serendipity_event_freetag-Option "Erweitertes Smarty = ja" für eine schönere Darstellung von Tags in der Fußzeile des Eintrags.</p>
+<p>Dieses Theme verwendet für das „staticpage“-Plugin ein eigens angepasstes Backend-Template für statische Seiten. Wählen Sie die Vorlage im Dialogfeld „Backend Template“ im Kopf der zu erstellenden statischen Seite aus.</p>');
 @define('THEME_CUSTOM_FIELD_HEADING', 'Freie Felder für Einträge');
 @define('THEME_CUSTOM_FIELD_DEFINITION', 'Diese optionalen Felder sind nur bei Verwendung dieses Themes (timeline) gesetzt. Das Event-Plugin serendipity_event_entryproperties ("Erweiterte Eigenschaften von Artikeln") muss ebenfalls installiert sein, um diese Felder zu verwenden. Das Eintragsbild wird sowohl in der Zeitleiste als auch oben in jedem detaillierten Eintrag angezeigt.');
 @define('THEME_ENTRY_IMAGE', 'Zugeordnetes Eintrags Bild.');

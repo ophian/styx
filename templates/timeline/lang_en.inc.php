@@ -21,7 +21,8 @@
 <p>This theme uses a right and bottom sidebar. Either, or both sidebars can be disabled by deleting sidebar plugins or relocating sidebar plugins to the sidebar column labeled "hidden" in plugin configuration.</p>
 <p>This theme can be configured to display categories and entry tags from the respective sidebar plugins on the archive page. See "' . THEME_PAGE_OPTIONS . '" below.</p>
 <p>If using the avatar plugin (serendipity_event_gravatar), configure option "Produce Smarty tag = yes" for best display of comment avatars.</p>
-<p>Configure serendipity_event_freetag option "Extended Smarty = yes" for a nicer display of tags in the entry footer.</p>');
+<p>Configure serendipity_event_freetag option "Extended Smarty = yes" for a nicer display of tags in the entry footer.</p>
+<p>This Theme uses a custom backend template for static pages via the staticpage plugin. Select the template in the "Backend Template" dialog box at the top of the static page you are creating.</p>');
 @define('THEME_CUSTOM_FIELD_HEADING', 'Custom Entry Fields');
 @define('THEME_CUSTOM_FIELD_DEFINITION', 'These optional field(s) are only available when using this theme (timeline). The event plugin serendipity_event_entryproperties (extended properties for entries) must also be installed to use these field(s). The entry image will appear on both the timeline, and at the top of each detailed entry.');
 @define('THEME_ENTRY_IMAGE', 'Entry Image.');
